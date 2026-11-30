@@ -3,9 +3,12 @@ import { z } from "zod";
 import { authenticatedResponseSchema } from "./authenticated.js";
 
 // Two steps so `last_synced_at` moves only after the upload is confirmed.
-export const pushRequestSchema = z.object({
-  step: z.enum(["request", "confirm"]),
-});
+// `confirm` carries the ETag from the upload response, so the server can tell
+// the stored archive is the one this client uploaded.
+export const pushRequestSchema = z.discriminatedUnion("step", [
+  z.object({ step: z.literal("request") }),
+  z.object({ step: z.literal("confirm"), etag: z.string().min(1).max(256) }),
+]);
 export type PushRequest = z.infer<typeof pushRequestSchema>;
 
 export const pushRequestResponseSchema = authenticatedResponseSchema.extend({

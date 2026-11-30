@@ -6,7 +6,8 @@ import { AwsClient } from "aws4fetch";
 export type BlobStore = {
   signPut(key: string, ttlSeconds: number): Promise<string>;
   signGet(key: string, ttlSeconds: number): Promise<string>;
-  exists(key: string): Promise<boolean>;
+  // The stored object's ETag, or null if there is no object.
+  etag(key: string): Promise<string | null>;
 };
 
 const URL_TTL_SECONDS = 300;
@@ -50,8 +51,12 @@ export function createS3Store(config: {
   return {
     signPut: (key, ttl) => presign("PUT", key, ttl),
     signGet: (key, ttl) => presign("GET", key, ttl),
-    exists: async (key) =>
-      (await client.fetch(url(key), { method: "HEAD" })).ok,
+    etag: async (key) => {
+      const res = await client.fetch(url(key), { method: "HEAD" });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`Blob HEAD failed: ${res.status}`);
+      return res.headers.get("ETag");
+    },
   };
 }
 
@@ -87,6 +92,6 @@ export function signDownloadUrl(userId: string): Promise<string> {
   return getStore().signGet(archiveKey(userId), URL_TTL_SECONDS);
 }
 
-export function archiveExists(userId: string): Promise<boolean> {
-  return getStore().exists(archiveKey(userId));
+export function archiveEtag(userId: string): Promise<string | null> {
+  return getStore().etag(archiveKey(userId));
 }

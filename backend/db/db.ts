@@ -65,6 +65,18 @@ export function getSyncState(
   return one("SELECT * FROM sync_state WHERE user_id = $1", [userId]);
 }
 
+export async function setLastSyncedAt(
+  userId: string,
+  now: Date,
+): Promise<Date> {
+  const row = await one<SyncStateRow>(
+    "UPDATE sync_state SET last_synced_at = $2 WHERE user_id = $1 RETURNING *",
+    [userId, now],
+  );
+  if (!row?.last_synced_at) throw new Error("No sync state for user");
+  return row.last_synced_at;
+}
+
 export async function insertInvite(
   invite: Pick<
     InviteRow,

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { createMemoryBlobStore } from "../../tests/memory-blob.js";
 import {
-  archiveExists,
+  archiveEtag,
   createS3Store,
   setBlobStore,
   signDownloadUrl,
@@ -16,10 +16,10 @@ describe("blob module", () => {
     const store = createMemoryBlobStore();
     setBlobStore(store);
 
-    expect(await archiveExists("user-a")).toBe(false);
-    store.upload("archives/user-a");
-    expect(await archiveExists("user-a")).toBe(true);
-    expect(await archiveExists("user-b")).toBe(false);
+    expect(await archiveEtag("user-a")).toBeNull();
+    const etag = store.upload("archives/user-a");
+    expect(await archiveEtag("user-a")).toBe(etag);
+    expect(await archiveEtag("user-b")).toBeNull();
     expect(await signDownloadUrl("user-a")).toContain("archives/user-a");
     expect((await signUploadUrl("user-b")).url).toContain("archives/user-b");
   });
