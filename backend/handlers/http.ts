@@ -52,3 +52,19 @@ export async function authenticateRequest(
     throw e;
   }
 }
+
+// Runs `handler` only for an authenticated caller, and adds a rotated token to
+// its body. A `Response` returned by the handler is passed through as-is.
+export function withAuth<T extends object>(
+  handler: (req: Request, auth: AuthResult, now: Date) => Promise<T | Response>,
+) {
+  return async (req: Request, now = new Date()): Promise<Response> => {
+    const result = await authenticateRequest(req, now);
+    if ("response" in result) return result.response;
+
+    const body = await handler(req, result.auth, now);
+    if (body instanceof Response) return body;
+    const { token } = result.auth;
+    return json({ ...body, ...(token && { token }) });
+  };
+}
