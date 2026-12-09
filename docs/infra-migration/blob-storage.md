@@ -1,34 +1,35 @@
-# Blob storage: Cloudflare R2
+# Blob storage: Backblaze B2
 
 ## What and why
 
-**What.** Each user's encrypted library archive is one object in a private Cloudflare R2 bucket. The client uploads and downloads it directly through short-lived presigned URLs issued by the `push` and `pull` functions; the archive never passes through a function body. The object is ciphertext — the encryption key never reaches the server or the bucket.
+**What.** Each user's encrypted library archive is one object in a private Backblaze B2 bucket (`librune-archives`, endpoint `s3.us-east-005.backblazeb2.com`). The client uploads and downloads it directly through short-lived presigned URLs issued by the `push` and `pull` functions; the archive never passes through a function body. The object is ciphertext — the encryption key never reaches the server or the bucket.
 
 **Why this one.**
 
-- Presigned URLs with a real expiry, over the S3 API.
-- No egress fees: every sync moves the whole library (tens of MB) per device.
+- Presigned URLs with a real expiry, over the S3-compatible API.
+- Free tier (about 10 GB) with no payment card required, and egress free up to roughly three times the stored data — enough for whole-library syncs of tens of MB per device.
 - The S3-compatible API makes the provider swappable.
 
 **Alternatives rejected.**
 
+- **Cloudflare R2** — the best fit on paper (no egress fees, same S3 API), but enabling R2 requires a payment card on file.
 - **Vercel Blob** — one fewer account, but egress counts against Vercel bandwidth, the signed-download story was unconfirmed, and it is not portable.
-- **AWS S3** — same API as R2 but egress is charged and setup (IAM) is heavier.
+- **AWS S3** — same API but egress is charged and setup (IAM) is heavier.
 
 ## Coupling points
 
-| Coupling               | Where                                                                                             | Notes                                                                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Credentials and bucket | Env vars: account id, bucket name, access key id, secret (names fixed when `backend/blob/` lands) | Created in the Cloudflare dashboard; the key pair is scoped to this one bucket.                                                                                                                                    |
-| Signing                | `backend/blob/` only                                                                              | The one module that imports `aws4fetch` and knows the endpoint (`https://<account>.r2.cloudflarestorage.com`). Exposes sign-upload, sign-download and object-exists, behind a seam so tests use an in-memory fake. |
-| Object key             | Derived from `userId` only                                                                        | Never from client input, so one user cannot request another's archive.                                                                                                                                             |
-| CORS                   | Bucket CORS rule                                                                                  | The browser PUTs/GETs the bucket directly, so the app origin (and `localhost` for dev) must be allowed for `GET`/`PUT` with the needed headers.                                                                    |
-| Confirming an upload   | `push` step 2                                                                                     | Checks the object exists before `last_synced_at` moves; uses the S3 `HEAD` call.                                                                                                                                   |
-| Client                 | `src/services/sync/` (Sprint 3)                                                                   | Uses the returned URLs with plain `fetch`; knows nothing about R2.                                                                                                                                                 |
+| Coupling               | Where                                                                                             | Notes                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Credentials and bucket | Env vars: endpoint, bucket name, key id, application key (names fixed when `backend/blob/` lands) | Created in the Backblaze dashboard; the application key is scoped to this one bucket with read and write access and has no expiry.                                                                                                                                                                                              |
+| Signing                | `backend/blob/` only                                                                              | The one module that imports `aws4fetch` and knows the endpoint (`https://s3.us-east-005.backblazeb2.com`, signing region `us-east-005`). Exposes sign-upload, sign-download and object-ETag, behind a seam so tests use an in-memory fake.                                                                                      |
+| Object key             | Derived from `userId` only                                                                        | Never from client input, so one user cannot request another's archive.                                                                                                                                                                                                                                                          |
+| CORS                   | Bucket CORS rule (S3-compatible API)                                                              | The browser PUTs/GETs the bucket directly, so the app origin (`https://librune.vercel.app`) must be allowed. The dashboard's single-origin rule covers it; allowing `localhost` for dev needs a custom rule set through the B2 CLI. The rule must expose the `ETag` response header, which `push` step 2 needs from the client. |
+| Confirming an upload   | `push` step 2                                                                                     | Compares the ETag the client got from its upload with the stored object's (S3 `HEAD`) before `last_synced_at` moves.                                                                                                                                                                                                            |
+| Client                 | `src/services/sync/` (Sprint 3)                                                                   | Uses the returned URLs with plain `fetch`; knows nothing about the provider.                                                                                                                                                                                                                                                    |
 
 ## Rules that keep it portable
 
-- Only S3-API operations (presigned `PUT`/`GET`, `HEAD`) — no R2-only features or Workers bindings.
+- Only S3-API operations (presigned `PUT`/`GET`, `HEAD`) — no B2-only features such as the B2 native API.
 - Only `backend/blob/` imports the signer or reads the blob env vars.
 - URLs are opaque to the client.
 
