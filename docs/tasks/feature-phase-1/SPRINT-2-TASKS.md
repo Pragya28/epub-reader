@@ -48,7 +48,7 @@ Each new package needs explicit approval (project rule: never install without as
 
 ### Done Criteria
 
-❌ An authenticated device can push and pull an encrypted archive through signed URLs.
+✅ An authenticated device can push and pull an encrypted archive through signed URLs.
 
 ---
 
@@ -75,6 +75,7 @@ Blob storage is a new infrastructure decision this sprint: [blob-storage.md](../
 
 # Open questions
 
+- Vercel Preview and Production environment variables (`BLOB_*`, `DATABASE_URL`) and a deployed `pull`/`push` round trip are not yet checked.
 - Max archive size / per-user cap — per D11 a non-goal unless the storage free tier is pressured.
 
 # Deferred / Out of Scope
