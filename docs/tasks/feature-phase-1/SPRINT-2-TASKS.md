@@ -57,11 +57,11 @@ Each new package needs explicit approval (project rule: never install without as
 11. ✅ **Registration-proof derivation** — `proof = HKDF(encryptionKey, "librune-register")` (D7), one-way with a fixed label, in `src/services/` beside the encryption module; deterministic across devices and never equal to the key. The server side (`setup`/`register` hashing the opaque proof) already exists.
 12. ✅ **End-to-end test** — `setup` → `push` → `pull` as one flow, then a second device `register`s with the same key-derived proof and pulls the same archive. Archive bytes encrypted client-side with the Day 1 module; the in-memory blob fake stands in for the provider.
 13. ✅ **Token rotation on `pull`/`push`** — rotation, previous-token retry, and "other devices unaffected" are already covered for `invites` and in `auth` tests (Sprint 1 items 10-11, 20); add the same assertions through `pull`/`push` responses.
-14. ❌ **Tests** — freshly set-up device pushes then pulls its own archive back (decrypts to the original); a token due for rotation returns the new token, the old one is accepted only as a retry until the new one is first used; two devices push/pull independently and one's rotation never invalidates the other's token; proof stable across devices, never equal to the key.
+14. ✅ **Tests** — freshly set-up device pushes then pulls its own archive back (decrypts to the original); a token due for rotation returns the new token, the old one is accepted only as a retry until the new one is first used; two devices push/pull independently and one's rotation never invalidates the other's token; proof stable across devices, never equal to the key.
 
 ### Done Criteria
 
-❌ The entire backend surface — identity plus archive transport — works together as one system, ready for the client to build against in Sprint 3.
+✅ The entire backend surface — identity plus archive transport — works together as one system, ready for the client to build against in Sprint 3.
 
 ---
 
