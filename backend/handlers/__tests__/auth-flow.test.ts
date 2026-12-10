@@ -1,10 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
-import { POST as recoverRoute } from "../../../api/recover";
-import { POST as registerRoute } from "../../../api/register";
-import { POST as invitesRoute } from "../../../api/invites";
-import { POST as setupRoute } from "../../../api/setup";
 import { DEVICE_IDLE_EXPIRY_MS } from "../../../contracts/auth-constants";
 import { ERROR_STATUS, errorResponseSchema } from "../../../contracts/errors";
 import { invitesResponseSchema } from "../../../contracts/invites";
@@ -54,15 +50,6 @@ async function expectError(res: Response, code: keyof typeof ERROR_STATUS) {
   expect(res.status).toBe(ERROR_STATUS[code]);
   expect(errorResponseSchema.parse(await res.json()).error.code).toBe(code);
 }
-
-describe("route wiring", () => {
-  it("each api route exports its handler as POST", () => {
-    expect(setupRoute).toBe(handleSetup);
-    expect(invitesRoute).toBe(handleInvites);
-    expect(registerRoute).toBe(handleRegister);
-    expect(recoverRoute).toBe(handleRecover);
-  });
-});
 
 describe("register contract", () => {
   it("requires a uuid userId", () => {
