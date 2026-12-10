@@ -1,0 +1,33 @@
+{
+  // Tests that drive the client modules and the backend together, which neither
+  // src/ nor backend/ may do on its own.
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.tests.tsbuildinfo",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "include": [
+    ".",
+    "../backend",
+    "../contracts",
+    "../api",
+    "../src/services/backup/backup-encryption.ts",
+    "../src/services/backup/encryption-key-code.ts",
+    "../src/services/backup/registration-proof.ts"
+  ]
+}

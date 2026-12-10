@@ -16,6 +16,7 @@ import {
   pushConfirmResponseSchema,
   pushRequestResponseSchema,
 } from "../../../contracts/push";
+import { registerResponseSchema } from "../../../contracts/register";
 import { setupResponseSchema } from "../../../contracts/setup";
 import { setBlobStore } from "../../blob/blob";
 import { getDevice, getSyncState } from "../../db/db";
@@ -24,9 +25,11 @@ import { createTestDb } from "../../tests/test-db";
 import { handleInvites } from "../invites";
 import { handlePull } from "../pull";
 import { handlePush } from "../push";
+import { handleRegister } from "../register";
 import { handleSetup } from "../setup";
 
 const NOW = new Date("2026-09-28T10:00:00.000Z");
+const ROTATION_DUE = new Date(NOW.getTime() + 73 * 60 * 60 * 1000);
 const IDLE_EXPIRED = new Date(NOW.getTime() + 30 * 24 * 60 * 60 * 1000);
 
 type User = { userId: string; headers: Record<string, string> };
@@ -55,6 +58,20 @@ async function setup(deviceId: string, inviteCode?: string): Promise<User> {
     headers: { "X-Device-Id": deviceId, Authorization: `Bearer ${token}` },
   };
 }
+
+async function addDevice(user: User, deviceId: string) {
+  const res = await handleRegister(
+    request({}, { userId: user.userId, deviceId, label: "L", proof: "p" }),
+    NOW,
+  );
+  const { token } = registerResponseSchema.parse(await res.json());
+  return bearer(deviceId, token);
+}
+
+const bearer = (deviceId: string, token: string) => ({
+  "X-Device-Id": deviceId,
+  Authorization: `Bearer ${token}`,
+});
 
 const pull = (user: User, body?: unknown) =>
   handlePull(request(user.headers, body), NOW);
@@ -199,4 +216,32 @@ describe("pull and push", () => {
       "token_expired",
     );
   });
+
+  it.each([
+    ["pull", handlePull, pullResponseSchema],
+    ["push", handlePush, pushRequestResponseSchema],
+  ])(
+    "%s rotates a due token without touching other devices",
+    async (name, handle, schema) => {
+      const id = `${name}-rotating`;
+      const old = await addDevice(a, id);
+      const other = await addDevice(a, `${name}-other`);
+      const call = (headers: Record<string, string>) =>
+        handle(request(headers, { step: "request" }), ROTATION_DUE);
+      const tokenOf = async (res: Response) =>
+        schema.parse(await okBody(res)).token;
+
+      expect(await tokenOf(await call(old))).toBeDefined();
+
+      // That response was lost: the old token still works and gets a new one.
+      const next = await tokenOf(await call(old));
+      expect(next).toBeDefined();
+
+      // First use of the new token retires the old one.
+      expect(await tokenOf(await call(bearer(id, next!)))).toBeUndefined();
+      await expectError(await call(old), 401, "invalid_credentials");
+
+      expect((await call(other)).status).toBe(200);
+    },
+  );
 });
