@@ -112,3 +112,35 @@ export function confirmPush(etag: string) {
   const body: PushRequest = { step: "confirm", etag };
   return authedPost<PushConfirmResponse>("push", body);
 }
+
+// A request to a signed storage URL. A bad status and a dropped connection both
+// mean the transfer failed, so both are NetworkError.
+async function transfer(url: string, init?: RequestInit) {
+  try {
+    const res = await fetch(url, init);
+    if (!res.ok) throw new Error(`Transfer failed: ${res.status}`);
+    return { headers: res.headers, bytes: await res.arrayBuffer() };
+  } catch (cause) {
+    throw new NetworkError({ cause });
+  }
+}
+
+// Uploads the encrypted archive and returns its ETag, quotes included, which
+// `confirmPush` sends back.
+export async function uploadArchive(
+  url: string,
+  bytes: Uint8Array<ArrayBuffer>,
+): Promise<string> {
+  const { headers } = await transfer(url, { method: "PUT", body: bytes });
+  const etag = headers.get("ETag");
+  if (!etag) throw new NetworkError();
+  return etag;
+}
+
+// Downloads the encrypted archive.
+export async function downloadArchive(
+  url: string,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const { bytes } = await transfer(url);
+  return new Uint8Array(bytes);
+}

@@ -27,12 +27,12 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 1. ✅ **`sync-credentials.ts`** — read, write and clear the stored values above. The device id is created once with `createId()` and reused; it can be regenerated for `device_exists`. Delivered in `src/services/sync/`, with the device id under its own key so clearing credentials keeps it.
 2. ✅ **`sync-api.ts`** — one wrapper per endpoint: `setup`, `register`, `recover`, `invites`, `pull`, `push` (request and confirm). Sends `Authorization: Bearer` and `X-Device-Id` on authenticated calls, and saves a returned `token` before doing anything else.
 3. ✅ **Typed errors** — a D10 error body becomes an error carrying its code; an unknown code or unreadable body becomes `server_error`; a rejected `fetch` is a distinct network error. Delivered as `ApiError` and `NetworkError` in `sync-errors.ts`.
-4. ❌ **Archive transfer** — `PUT` to the upload URL returning the `ETag` header verbatim (quotes included), and `GET` from the download URL. A non-OK status or a dropped body is a network error.
-5. 🟡 **Tests** — device id survives a simulated reload; every wrapper against mocked responses, including the "nothing yet" pull, a rotated token, each error shape and a network failure. Everything listed is covered; archive transfer tests follow task 4.
+4. ✅ **Archive transfer** — `PUT` to the upload URL returning the `ETag` header verbatim (quotes included), and `GET` from the download URL. A non-OK status or a dropped body is a network error. Delivered as `uploadArchive`/`downloadArchive` in `sync-api.ts`; a missing `ETag` header is also a network error.
+5. ✅ **Tests** — device id survives a simulated reload; every wrapper against mocked responses, including the "nothing yet" pull, a rotated token, each error shape and a network failure. Archive transfer is covered too.
 
 ### Done Criteria
 
-The client can identify itself and call every backend endpoint correctly.
+✅ The client can identify itself and call every backend endpoint correctly.
 
 ---
 

@@ -135,3 +135,58 @@ describe("sync api", () => {
     await expect(api.pull()).rejects.toBeInstanceOf(NetworkError);
   });
 });
+
+describe("archive transfer", () => {
+  beforeEach(() => vi.stubGlobal("fetch", fetchMock));
+
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  const url = "https://blob.test/archive?sig=1";
+  const bytes = new Uint8Array([1, 2, 3]);
+
+  it("uploads the bytes and returns the ETag verbatim", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(null, { headers: { ETag: '"abc"' } }),
+    );
+    await expect(api.uploadArchive(url, bytes)).resolves.toBe('"abc"');
+    expect(fetchMock).toHaveBeenCalledWith(url, { method: "PUT", body: bytes });
+  });
+
+  it("downloads the bytes", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(bytes));
+    await expect(api.downloadArchive(url)).resolves.toEqual(bytes);
+  });
+
+  it.each([
+    ["a rejected upload", () => api.uploadArchive(url, bytes), null],
+    [
+      "a refused upload",
+      () => api.uploadArchive(url, bytes),
+      new Response(null, { status: 403, headers: { ETag: '"abc"' } }),
+    ],
+    [
+      "an upload with no ETag",
+      () => api.uploadArchive(url, bytes),
+      new Response(null),
+    ],
+    [
+      "a missing object",
+      () => api.downloadArchive(url),
+      new Response(null, { status: 404 }),
+    ],
+    [
+      "a dropped download",
+      () => api.downloadArchive(url),
+      new Response(
+        new ReadableStream({ start: (c) => c.error(new TypeError()) }),
+      ),
+    ],
+  ])("turns %s into a NetworkError", async (_, call, response) => {
+    if (response) fetchMock.mockResolvedValueOnce(response);
+    else fetchMock.mockRejectedValueOnce(new TypeError());
+    await expect(call()).rejects.toBeInstanceOf(NetworkError);
+  });
+});
