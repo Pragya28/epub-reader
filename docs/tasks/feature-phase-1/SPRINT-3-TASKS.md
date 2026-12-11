@@ -24,11 +24,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 1 — Device Identity & API Client
 
-1. ❌ **`sync-credentials.ts`** — read, write and clear the stored values above. The device id is created once with `createId()` and reused; it can be regenerated for `device_exists`.
+1. ✅ **`sync-credentials.ts`** — read, write and clear the stored values above. The device id is created once with `createId()` and reused; it can be regenerated for `device_exists`. Delivered in `src/services/sync/`, with the device id under its own key so clearing credentials keeps it.
 2. ❌ **`sync-api.ts`** — one wrapper per endpoint: `setup`, `register`, `recover`, `invites`, `pull`, `push` (request and confirm). Sends `Authorization: Bearer` and `X-Device-Id` on authenticated calls, and saves a returned `token` before doing anything else.
 3. ❌ **Typed errors** — a D10 error body becomes an error carrying its code; an unknown code or unreadable body becomes `server_error`; a rejected `fetch` is a distinct network error.
 4. ❌ **Archive transfer** — `PUT` to the upload URL returning the `ETag` header verbatim (quotes included), and `GET` from the download URL. A non-OK status or a dropped body is a network error.
-5. ❌ **Tests** — device id survives a simulated reload; every wrapper against mocked responses, including the "nothing yet" pull, a rotated token, each error shape and a network failure.
+5. 🟡 **Tests** — device id survives a simulated reload; every wrapper against mocked responses, including the "nothing yet" pull, a rotated token, each error shape and a network failure. Device id persistence is covered.
 
 ### Done Criteria
 
@@ -69,7 +69,7 @@ A complete sync round trip works end to end against mocked API responses and the
 
 13. ❌ **`recoverSync`** — calls `recover` for an expired device; success stores the new token, `not_expired` continues with a normal sync, `invalid_credentials` reports re-join needed.
 14. ❌ **Failure safety** — after any failure before confirm, `lastSyncedAt` is unchanged and the next attempt succeeds; a pull that cannot be read never falls through to a push.
-15. ❌ **Tests** — one per row above, plus one per path in `04 - Client UX & Flow`'s "what happens when things go wrong" list.
+15. 🟡 **Tests** — one per row above, plus one per path in `04 - Client UX & Flow`'s "what happens when things go wrong" list. Device id persistence is covered.
 
 ### Done Criteria
 

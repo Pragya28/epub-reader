@@ -29,7 +29,7 @@ Sprint numbering restarts at 1 within this phase; task lists land under
 | ------ | ------------------------------ | -------------- | ------------------------------------------------------ |
 | 1      | Backend foundation             | ✅ Complete    | [SPRINT-1-TASKS.md](feature-phase-1/SPRINT-1-TASKS.md) |
 | 2      | Encryption & archive transport | ✅ Complete    | [SPRINT-2-TASKS.md](feature-phase-1/SPRINT-2-TASKS.md) |
-| 3      | Client sync engine             | ❌ Not started | [SPRINT-3-TASKS.md](feature-phase-1/SPRINT-3-TASKS.md) |
+| 3      | Client sync engine             | 🟡 In progress | [SPRINT-3-TASKS.md](feature-phase-1/SPRINT-3-TASKS.md) |
 
 ---
 
