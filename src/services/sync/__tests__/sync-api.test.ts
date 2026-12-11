@@ -6,6 +6,7 @@ import {
   readCredentials,
   writeCredentials,
 } from "../sync-credentials";
+import { ApiError, NetworkError } from "../sync-errors";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -88,5 +89,49 @@ describe("sync api", () => {
     respond({});
     await api.requestPush();
     expect(lastCall().headers.Authorization).toBe("Bearer new");
+  });
+
+  it.each([
+    [
+      "a D10 code",
+      Response.json({ error: { code: "token_expired" } }, { status: 401 }),
+      "token_expired",
+    ],
+    [
+      "an unknown code",
+      Response.json({ error: { code: "toString" } }, { status: 418 }),
+      "server_error",
+    ],
+    [
+      "an unreadable body",
+      new Response("<html>", { status: 502 }),
+      "server_error",
+    ],
+    ["an unreadable success", new Response("<html>"), "server_error"],
+    ["a null success", Response.json(null), "server_error"],
+  ])("turns %s into an ApiError", async (_, response, code) => {
+    fetchMock.mockResolvedValueOnce(response);
+    const error = await api.pull().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ code });
+  });
+
+  it.each([
+    [
+      "a rejected fetch",
+      () => fetchMock.mockRejectedValueOnce(new TypeError()),
+    ],
+    [
+      "a dropped body",
+      () => {
+        const body = new ReadableStream({
+          start: (c) => c.error(new TypeError()),
+        });
+        fetchMock.mockResolvedValueOnce(new Response(body));
+      },
+    ],
+  ])("turns %s into a NetworkError", async (_, arrange) => {
+    arrange();
+    await expect(api.pull()).rejects.toBeInstanceOf(NetworkError);
   });
 });

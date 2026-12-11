@@ -16,26 +16,45 @@ import {
   readCredentials,
   writeCredentials,
 } from "./sync-credentials";
+import { ApiError, NetworkError, toApiError } from "./sync-errors";
 
 const DEVICE_ID_HEADER: typeof import("@contracts/authenticated").DEVICE_ID_HEADER =
   "X-Device-Id";
 
-// POSTs to /api/<endpoint> and returns the parsed body; throws on a non-OK status.
+// POSTs to /api/<endpoint> and returns the parsed body. Throws ApiError for an
+// error or unreadable response, NetworkError when the request doesn't complete.
 async function post<T>(
   endpoint: string,
   body?: object,
   headers: Record<string, string> = {},
 ): Promise<T> {
-  const res = await fetch(`/api/${endpoint}`, {
-    method: "POST",
-    headers: {
-      ...headers,
-      ...(body && { "Content-Type": "application/json" }),
-    },
-    body: body && JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`/api/${endpoint} failed: ${res.status}`);
-  return (await res.json()) as T;
+  let res: Response;
+  let text: string;
+  try {
+    res = await fetch(`/api/${endpoint}`, {
+      method: "POST",
+      headers: {
+        ...headers,
+        ...(body && { "Content-Type": "application/json" }),
+      },
+      body: body && JSON.stringify(body),
+    });
+    text = await res.text();
+  } catch (cause) {
+    throw new NetworkError({ cause });
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch (cause) {
+    throw new ApiError("server_error", { cause });
+  }
+  if (!res.ok) throw toApiError(data);
+  if (typeof data !== "object" || data === null) {
+    throw new ApiError("server_error");
+  }
+  return data as T;
 }
 
 // `post` with this device's token and id. A rotated token is saved before the
