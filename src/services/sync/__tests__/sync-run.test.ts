@@ -4,9 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   decryptArchive,
+  DecryptionError,
   encryptArchive,
+  WrongKeyError,
 } from "@/services/backup/backup-encryption";
-import type { BackupData } from "@/services/backup/backup-types";
+import {
+  BackupFormatError,
+  type BackupData,
+} from "@/services/backup/backup-types";
 import { encodeKey } from "@/services/backup/encryption-key-code";
 
 import { readCredentials, writeCredentials } from "../sync-credentials";
@@ -112,6 +117,58 @@ describe("startSync", () => {
     );
     expect(library.exportLibrary).not.toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(readCredentials()?.lastSyncedAt).toBeNull();
+  });
+
+  // Each step before the confirm, failing in the order a sync runs them.
+  const ok = (body: object) => Response.json(body);
+  const down = () => new Response(null, { status: 503 });
+  const uploadUrl = () => ok({ uploadUrl: "https://blob.test/put" });
+  const uploadDone = () => new Response(null, { headers: { ETag: '"abc"' } });
+  const hasRemote = () =>
+    ok({ downloadUrl: "https://blob.test/get", lastSyncedAt: "x" });
+  const nothingYet = () => ok({ lastSyncedAt: null });
+
+  const attempt = async () => (await startSync(library)).finish("keep");
+
+  it.each([
+    ["pull", () => [down()]],
+    ["download", () => [hasRemote(), down()]],
+    ["upload request", () => [nothingYet(), down()]],
+    ["upload", () => [nothingYet(), uploadUrl(), down()]],
+    ["confirm", () => [nothingYet(), uploadUrl(), uploadDone(), down()]],
+  ])(
+    "keeps lastSyncedAt when the %s fails, and the next try works",
+    async (_, responses) => {
+      for (const res of responses()) fetchMock.mockResolvedValueOnce(res);
+      await expect(attempt()).rejects.toThrow();
+      expect(readCredentials()?.lastSyncedAt).toBeNull();
+
+      respond({ lastSyncedAt: null });
+      respondToPush();
+      await attempt();
+      expect(readCredentials()?.lastSyncedAt).not.toBeNull();
+    },
+  );
+
+  const sealed = (withKey: Uint8Array<ArrayBuffer>) =>
+    encryptArchive(new TextEncoder().encode("remote"), withKey);
+
+  it.each([
+    ["another key", () => sealed(new Uint8Array(32).fill(8)), WrongKeyError],
+    ["a truncated file", async () => new Uint8Array(4), DecryptionError],
+    ["a file that isn't a backup", () => sealed(key), BackupFormatError],
+  ])("never pushes over %s", async (_, remote, expected) => {
+    if (expected === BackupFormatError) {
+      library.readBackup.mockRejectedValueOnce(new BackupFormatError("bad"));
+    }
+    fetchMock.mockResolvedValueOnce(hasRemote());
+    fetchMock.mockResolvedValueOnce(new Response(await remote()));
+
+    await expect(attempt()).rejects.toBeInstanceOf(expected);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(library.applyBackup).not.toHaveBeenCalled();
+    expect(library.exportLibrary).not.toHaveBeenCalled();
     expect(readCredentials()?.lastSyncedAt).toBeNull();
   });
 });
