@@ -63,9 +63,13 @@ export async function startSync<C, R>(
       );
       const { uploadUrl } = await requestPush();
       const etag = await uploadArchive(uploadUrl, encrypted);
-      const { lastSyncedAt } = await confirmPush(etag);
+      const { lastSyncedAt, deviceCount } = await confirmPush(etag);
       // Read again: the calls above may have rotated the token.
-      writeCredentials({ ...readCredentials()!, lastSyncedAt });
+      writeCredentials({
+        ...readCredentials()!,
+        lastSyncedAt,
+        deviceCount,
+      });
     },
   };
 }

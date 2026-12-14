@@ -19,5 +19,6 @@ export type PushRequestResponse = z.infer<typeof pushRequestResponseSchema>;
 
 export const pushConfirmResponseSchema = authenticatedResponseSchema.extend({
   lastSyncedAt: z.iso.datetime(),
+  deviceCount: z.number().int().positive(),
 });
 export type PushConfirmResponse = z.infer<typeof pushConfirmResponseSchema>;

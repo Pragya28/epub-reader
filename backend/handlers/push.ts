@@ -3,8 +3,9 @@ import {
   type PushConfirmResponse,
   type PushRequestResponse,
 } from "../../contracts/push.js";
+import { DEVICE_IDLE_EXPIRY_MS } from "../../contracts/auth-constants.js";
 import { archiveEtag, signUploadUrl } from "../blob/blob.js";
-import { setLastSyncedAt } from "../db/db.js";
+import { countDevicesSeenSince, setLastSyncedAt } from "../db/db.js";
 import { errorResponse, parseBody, withAuth } from "./http.js";
 
 export const handlePush = withAuth(
@@ -27,6 +28,10 @@ export const handlePush = withAuth(
       );
     }
     const lastSyncedAt = await setLastSyncedAt(userId, now);
-    return { lastSyncedAt: lastSyncedAt.toISOString() };
+    const deviceCount = await countDevicesSeenSince(
+      userId,
+      new Date(now.getTime() - DEVICE_IDLE_EXPIRY_MS),
+    );
+    return { lastSyncedAt: lastSyncedAt.toISOString(), deviceCount };
   },
 );

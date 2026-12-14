@@ -11,6 +11,8 @@ export interface SyncCredentials {
   keyCode: string;
   token: string;
   lastSyncedAt: string | null;
+  // As of the last sync; absent before the first one.
+  deviceCount?: number;
 }
 
 export function regenerateDeviceId(): string {

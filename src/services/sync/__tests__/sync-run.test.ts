@@ -32,7 +32,7 @@ function respondToPush() {
   fetchMock.mockResolvedValueOnce(
     new Response(null, { headers: { ETag: '"abc"' } }),
   );
-  respond({ lastSyncedAt: "2026-12-14T00:00:00.000Z" });
+  respond({ lastSyncedAt: "2026-12-14T00:00:00.000Z", deviceCount: 2 });
 }
 
 async function uploaded(call: number) {
@@ -72,7 +72,10 @@ describe("startSync", () => {
     await pending.finish("");
     expect(library.applyBackup).not.toHaveBeenCalled();
     expect(await uploaded(2)).toBe("local");
-    expect(readCredentials()?.lastSyncedAt).toBe("2026-12-14T00:00:00.000Z");
+    expect(readCredentials()).toMatchObject({
+      lastSyncedAt: "2026-12-14T00:00:00.000Z",
+      deviceCount: 2,
+    });
   });
 
   it("pauses on conflicts, then merges and pushes", async () => {

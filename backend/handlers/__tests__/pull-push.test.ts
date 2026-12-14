@@ -114,6 +114,30 @@ describe("pull and push", () => {
     expect(body).toEqual({ lastSyncedAt: null });
   });
 
+  it("counts the user's devices that have not gone idle", async () => {
+    const confirm = async (user: User) =>
+      pushConfirmResponseSchema.parse(
+        await okBody(
+          await push(user, {
+            step: "confirm",
+            etag: store.upload(`archives/${user.userId}`),
+          }),
+        ),
+      ).deviceCount;
+    expect(await confirm(a)).toBe(1);
+
+    await addDevice(a, "d3");
+    expect(await confirm(a)).toBe(2);
+    expect(await confirm(b)).toBe(1);
+
+    await pg.query(
+      "UPDATE devices SET last_seen_at = $1 WHERE device_id = 'd3'",
+      [new Date(NOW.getTime() - 8 * 24 * 60 * 60 * 1000)],
+    );
+    expect(await confirm(a)).toBe(1);
+    await pg.query("DELETE FROM devices WHERE device_id = 'd3'");
+  });
+
   it("moves last_synced_at only on a confirmed upload", async () => {
     const requested = pushRequestResponseSchema.parse(
       await okBody(await push(a, { step: "request" })),
