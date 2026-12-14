@@ -55,7 +55,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 3 — Hardening
 
-12. ❌ **Distinct outcomes** — the engine reports each of these separately, so Sprint 4 can pick a message by switching on one value:
+12. ✅ **Distinct outcomes** — the engine reports each of these separately, so Sprint 4 can pick a message by switching on one value: Delivered as `syncFailureOf` in `sync-outcome.ts`; it returns null for join errors and local faults.
 
 | Outcome         | Source                                                          |
 | --------------- | --------------------------------------------------------------- |
