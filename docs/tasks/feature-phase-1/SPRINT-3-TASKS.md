@@ -38,7 +38,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 2 — Sync Orchestration
 
-6. ❌ **Join functions** — `setupSync` (generate key, derive proof, call `setup`, store credentials, return the key code) and `joinSync` (decode the key code, derive proof, call `register`, store credentials). `device_exists` regenerates the device id and retries once.
+6. ✅ **Join functions** — `setupSync` (generate key, derive proof, call `setup`, store credentials, return the key code) and `joinSync` (decode the key code, derive proof, call `register`, store credentials). `device_exists` regenerates the device id and retries once. Delivered in `sync-join.ts`; the key code is stored in its normalised form.
 7. ❌ **Two-phase sync** — conflicts need the user's answer in the middle, so the engine pauses there:
    - pull → download → decrypt → `readBackup` → return the conflicts;
    - apply the caller's resolutions with `applyBackup` → `exportLibrary` → encrypt → request upload → upload → confirm → store `lastSyncedAt`.
