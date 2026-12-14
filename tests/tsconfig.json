@@ -15,6 +15,10 @@
     "moduleDetection": "force",
     "noEmit": true,
     "strict": true,
+    "paths": {
+      "@/*": ["../src/*"],
+      "@contracts/*": ["../contracts/*"]
+    },
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
@@ -28,6 +32,11 @@
     "../api",
     "../src/services/backup/backup-encryption.ts",
     "../src/services/backup/encryption-key-code.ts",
-    "../src/services/backup/registration-proof.ts"
+    "../src/services/backup/registration-proof.ts",
+    "../src/services/sync/*.ts",
+    "../src/services/backup/backup-types.ts",
+    "../src/services/storage/storage-types.ts",
+    "../src/features/preferences/types/preferences.types.ts",
+    "../src/utils/create-id.ts"
   ]
 }
