@@ -69,11 +69,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 13. ✅ **`recoverSync`** — calls `recover` for an expired device; success stores the new token, `not_expired` continues with a normal sync, `invalid_credentials` reports re-join needed. `recoverSync` in `sync-run.ts` recovers and then starts a sync; re-join is the thrown `invalid_credentials`.
 14. ✅ **Failure safety** — after any failure before confirm, `lastSyncedAt` is unchanged and the next attempt succeeds; a pull that cannot be read never falls through to a push. The engine already behaved this way; tests in `sync-run.test.ts` cover each step.
-15. ❌ **Tests** — one per row above, plus one per path in `04 - Client UX & Flow`'s "what happens when things go wrong" list.
+15. ✅ **Tests** — one per row above, plus one per path in `04 - Client UX & Flow`'s "what happens when things go wrong" list. Delivered in `sync-failures.test.ts`.
 
 ### Done Criteria
 
-Every documented failure mode is distinguishable by the code calling this engine.
+✅ Every documented failure mode is distinguishable by the code calling this engine.
 
 ---
 
