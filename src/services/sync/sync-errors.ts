@@ -34,6 +34,18 @@ export class NetworkError extends Error {
   }
 }
 
+// Some books didn't restore, so nothing was pushed: the remote copy still has
+// them.
+export class PartialMergeError extends Error {
+  readonly failed: number;
+
+  constructor(failed: number) {
+    super(`Couldn't restore ${failed} book(s), so nothing was uploaded.`);
+    this.name = "PartialMergeError";
+    this.failed = failed;
+  }
+}
+
 // Turns an error response body into an ApiError. Anything that isn't a known
 // D10 code becomes `server_error`.
 export function toApiError(body: unknown): ApiError {

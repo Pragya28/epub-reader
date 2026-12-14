@@ -15,13 +15,14 @@ import {
   uploadArchive,
 } from "./sync-api";
 import { readCredentials, writeCredentials } from "./sync-credentials";
+import { PartialMergeError } from "./sync-errors";
 
 // The restore code lives in features/, which this layer doesn't import, so the
 // caller passes it in. `C` is its conflict type, `R` its resolutions.
 export interface SyncLibrary<C, R> {
   exportLibrary(): Promise<Blob>;
   readBackup(file: Blob): Promise<{ data: BackupData; conflicts: C[] }>;
-  applyBackup(data: BackupData, resolutions: R): Promise<unknown>;
+  applyBackup(data: BackupData, resolutions: R): Promise<{ failed: number }>;
 }
 
 export interface PendingSync<C, R> {
@@ -49,7 +50,11 @@ export async function startSync<C, R>(
   return {
     conflicts: remote?.conflicts ?? [],
     async finish(resolutions) {
-      if (remote) await library.applyBackup(remote.data, resolutions);
+      if (remote) {
+        const { failed } = await library.applyBackup(remote.data, resolutions);
+        // Pushing now would overwrite the remote copy without those books.
+        if (failed > 0) throw new PartialMergeError(failed);
+      }
 
       const archive = await library.exportLibrary();
       const encrypted = await encryptArchive(

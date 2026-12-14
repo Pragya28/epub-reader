@@ -10,6 +10,7 @@ import type { BackupData } from "@/services/backup/backup-types";
 import { encodeKey } from "@/services/backup/encryption-key-code";
 
 import { readCredentials, writeCredentials } from "../sync-credentials";
+import { PartialMergeError } from "../sync-errors";
 import { startSync } from "../sync-run";
 
 const key = new Uint8Array(32).fill(7);
@@ -19,7 +20,7 @@ const data = {} as BackupData;
 const library = {
   exportLibrary: vi.fn(async () => new Blob(["local"])),
   readBackup: vi.fn(async (_: Blob) => ({ data, conflicts: ["conflict"] })),
-  applyBackup: vi.fn(async (_: BackupData, __: string) => {}),
+  applyBackup: vi.fn(async (_: BackupData, __: string) => ({ failed: 0 })),
 };
 
 function respond(body: object) {
@@ -90,5 +91,23 @@ describe("startSync", () => {
     await pending.finish("keep");
     expect(library.applyBackup).toHaveBeenCalledWith(data, "keep");
     expect(await uploaded(3)).toBe("local");
+  });
+
+  it("does not push after a partial merge", async () => {
+    respond({ downloadUrl: "https://blob.test/get", lastSyncedAt: "x" });
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        await encryptArchive(new TextEncoder().encode("remote"), key),
+      ),
+    );
+    library.applyBackup.mockResolvedValueOnce({ failed: 2 });
+    const pending = await startSync(library);
+
+    await expect(pending.finish("keep")).rejects.toBeInstanceOf(
+      PartialMergeError,
+    );
+    expect(library.exportLibrary).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(readCredentials()?.lastSyncedAt).toBeNull();
   });
 });

@@ -42,7 +42,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 7. ✅ **Two-phase sync** — conflicts need the user's answer in the middle, so the engine pauses there:
    - pull → download → decrypt → `readBackup` → return the conflicts;
    - apply the caller's resolutions with `applyBackup` → `exportLibrary` → encrypt → request upload → upload → confirm → store `lastSyncedAt`. Delivered as `startSync` in `sync-run.ts`: it returns the conflicts and a `finish(resolutions)` that merges and pushes.
-8. ❌ **No push after an incomplete merge** — if `applyBackup` reports `failed > 0`, stop before pushing. Pushing then would overwrite the remote copy with a library that is missing those books.
+8. ✅ **No push after an incomplete merge** — if `applyBackup` reports `failed > 0`, stop before pushing. Pushing then would overwrite the remote copy with a library that is missing those books. `finish` throws `PartialMergeError`.
 9. ❌ **Device count** — `04 - Client UX & Flow` shows "across [count] devices", and Sprint 4's store needs the number, but no endpoint returns it. Add `deviceCount` to the push-confirm response (contract, handler, `db.ts` query, tests) and store it with `lastSyncedAt`.
 10. ❌ **Tests** — nothing pushed yet goes straight to push; a conflict comes back in the `ProgressConflict` shape and both resolutions are honoured; a token rotated by `pull` is used by the following `push`; a partial merge does not push. Mocked API responses with the real merge logic.
 11. ❌ **Integration test** — extend `tests/integration/` so two client libraries sync through the real handlers and the in-memory blob fake.
