@@ -77,6 +77,19 @@ export async function setLastSyncedAt(
   return row.last_synced_at;
 }
 
+// Devices seen since `since`. A device that re-joined leaves its old row behind,
+// which drops out once it has been idle that long.
+export async function countDevicesSeenSince(
+  userId: string,
+  since: Date,
+): Promise<number> {
+  const row = await one<{ count: number }>(
+    "SELECT count(*)::int AS count FROM devices WHERE user_id = $1 AND last_seen_at >= $2",
+    [userId, since],
+  );
+  return row!.count;
+}
+
 export async function insertInvite(
   invite: Pick<
     InviteRow,
