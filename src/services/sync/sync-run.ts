@@ -11,11 +11,12 @@ import {
   confirmPush,
   downloadArchive,
   pull,
+  recover,
   requestPush,
   uploadArchive,
 } from "./sync-api";
 import { readCredentials, writeCredentials } from "./sync-credentials";
-import { PartialMergeError } from "./sync-errors";
+import { ApiError, PartialMergeError } from "./sync-errors";
 
 // The restore code lives in features/, which this layer doesn't import, so the
 // caller passes it in. `C` is its conflict type, `R` its resolutions.
@@ -72,4 +73,20 @@ export async function startSync<C, R>(
       });
     },
   };
+}
+
+// For a device that idled out: gets a new token, then syncs as usual. A token
+// that still works is fine too. `invalid_credentials` is thrown on, and means
+// the device has to join again.
+export async function recoverSync<C, R>(
+  library: SyncLibrary<C, R>,
+): Promise<PendingSync<C, R>> {
+  try {
+    await recover();
+  } catch (error) {
+    if (!(error instanceof ApiError && error.code === "not_expired")) {
+      throw error;
+    }
+  }
+  return startSync(library);
 }

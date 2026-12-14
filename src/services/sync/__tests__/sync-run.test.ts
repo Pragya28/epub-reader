@@ -11,7 +11,8 @@ import { encodeKey } from "@/services/backup/encryption-key-code";
 
 import { readCredentials, writeCredentials } from "../sync-credentials";
 import { PartialMergeError } from "../sync-errors";
-import { startSync } from "../sync-run";
+import { syncFailureOf } from "../sync-outcome";
+import { recoverSync, startSync } from "../sync-run";
 
 const key = new Uint8Array(32).fill(7);
 const fetchMock = vi.fn<typeof fetch>();
@@ -112,5 +113,57 @@ describe("startSync", () => {
     expect(library.exportLibrary).not.toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(readCredentials()?.lastSyncedAt).toBeNull();
+  });
+});
+
+describe("recoverSync", () => {
+  beforeEach(async () => {
+    const items = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => items.get(k) ?? null,
+      setItem: (k: string, v: string) => items.set(k, v),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    writeCredentials({
+      userId: "user",
+      keyCode: await encodeKey(key),
+      token: "old",
+      lastSyncedAt: null,
+    });
+  });
+
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+  });
+
+  const refuse = (code: string) =>
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ error: { code } }, { status: 401 }),
+    );
+  const sentToken = () =>
+    (fetchMock.mock.lastCall![1]!.headers as Record<string, string>)
+      .Authorization;
+
+  it("stores the new token and syncs with it", async () => {
+    respond({ token: "new" });
+    respond({ lastSyncedAt: null });
+    await recoverSync(library);
+    expect(readCredentials()?.token).toBe("new");
+    expect(sentToken()).toBe("Bearer new");
+  });
+
+  it("syncs as usual when the device had not expired", async () => {
+    refuse("not_expired");
+    respond({ lastSyncedAt: null });
+    await recoverSync(library);
+    expect(sentToken()).toBe("Bearer old");
+  });
+
+  it("reports that the device has to join again", async () => {
+    refuse("invalid_credentials");
+    const error = await recoverSync(library).catch((e: unknown) => e);
+    expect(syncFailureOf(error)).toBe("rejoin");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

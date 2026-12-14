@@ -67,7 +67,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Partial merge   | `applyBackup` reports `failed > 0`                              |
 | Server error    | `server_error` or an unknown code                               |
 
-13. ❌ **`recoverSync`** — calls `recover` for an expired device; success stores the new token, `not_expired` continues with a normal sync, `invalid_credentials` reports re-join needed.
+13. ✅ **`recoverSync`** — calls `recover` for an expired device; success stores the new token, `not_expired` continues with a normal sync, `invalid_credentials` reports re-join needed. `recoverSync` in `sync-run.ts` recovers and then starts a sync; re-join is the thrown `invalid_credentials`.
 14. ❌ **Failure safety** — after any failure before confirm, `lastSyncedAt` is unchanged and the next attempt succeeds; a pull that cannot be read never falls through to a push.
 15. ❌ **Tests** — one per row above, plus one per path in `04 - Client UX & Flow`'s "what happens when things go wrong" list.
 
