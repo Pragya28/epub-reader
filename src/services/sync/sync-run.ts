@@ -1,0 +1,66 @@
+// One sync, in two halves so the user can answer conflicts in between: pull and
+// read the remote copy, then merge it and push the result.
+import {
+  decryptArchive,
+  encryptArchive,
+} from "@/services/backup/backup-encryption";
+import type { BackupData } from "@/services/backup/backup-types";
+import { decodeKey } from "@/services/backup/encryption-key-code";
+
+import {
+  confirmPush,
+  downloadArchive,
+  pull,
+  requestPush,
+  uploadArchive,
+} from "./sync-api";
+import { readCredentials, writeCredentials } from "./sync-credentials";
+
+// The restore code lives in features/, which this layer doesn't import, so the
+// caller passes it in. `C` is its conflict type, `R` its resolutions.
+export interface SyncLibrary<C, R> {
+  exportLibrary(): Promise<Blob>;
+  readBackup(file: Blob): Promise<{ data: BackupData; conflicts: C[] }>;
+  applyBackup(data: BackupData, resolutions: R): Promise<unknown>;
+}
+
+export interface PendingSync<C, R> {
+  conflicts: C[];
+  finish(resolutions: R): Promise<void>;
+}
+
+export async function startSync<C, R>(
+  library: SyncLibrary<C, R>,
+): Promise<PendingSync<C, R>> {
+  const credentials = readCredentials();
+  if (!credentials) throw new Error("Sync is not set up on this device");
+  const key = await decodeKey(credentials.keyCode);
+
+  // No download URL means nothing has been pushed yet.
+  const { downloadUrl } = await pull();
+  const remote = downloadUrl
+    ? await library.readBackup(
+        new Blob([
+          await decryptArchive(await downloadArchive(downloadUrl), key),
+        ]),
+      )
+    : null;
+
+  return {
+    conflicts: remote?.conflicts ?? [],
+    async finish(resolutions) {
+      if (remote) await library.applyBackup(remote.data, resolutions);
+
+      const archive = await library.exportLibrary();
+      const encrypted = await encryptArchive(
+        new Uint8Array(await archive.arrayBuffer()),
+        key,
+      );
+      const { uploadUrl } = await requestPush();
+      const etag = await uploadArchive(uploadUrl, encrypted);
+      const { lastSyncedAt } = await confirmPush(etag);
+      // Read again: the calls above may have rotated the token.
+      writeCredentials({ ...readCredentials()!, lastSyncedAt });
+    },
+  };
+}
