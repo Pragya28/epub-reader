@@ -6,7 +6,6 @@ import {
   type ProgressConflict,
 } from "@/features/library/actions/import-backup";
 import { loadLibrary } from "@/features/library/actions/load-library";
-import { syncFailureOf } from "@/services/sync/sync-outcome";
 import { recoverSync, startSync } from "@/services/sync/sync-run";
 
 import { syncStore } from "../store/sync-store";
@@ -37,24 +36,17 @@ export function answerConflicts(resolutions: Resolutions | null): void {
 // uploaded.
 function run(start: typeof startSync | typeof recoverSync): Promise<boolean> {
   return runExclusive(async () => {
+    const { conflicts, finish } = await start(library);
+    const resolutions =
+      conflicts.length > 0 ? await askAbout(conflicts) : new Map();
+    if (!resolutions) return false;
     try {
-      const { conflicts, finish } = await start(library);
-      const resolutions =
-        conflicts.length > 0 ? await askAbout(conflicts) : new Map();
-      if (!resolutions) return false;
-      try {
-        await finish(resolutions);
-      } finally {
-        // Books may have been merged even when the upload then failed.
-        await loadLibrary();
-      }
-      return true;
-    } catch (error) {
-      if (syncFailureOf(error) === "expired") {
-        syncStore.getState().markExpired();
-      }
-      throw error;
+      await finish(resolutions);
+    } finally {
+      // Books may have been merged even when the upload then failed.
+      await loadLibrary();
     }
+    return true;
   });
 }
 

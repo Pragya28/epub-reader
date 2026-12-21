@@ -42,7 +42,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - Only one sync runs at a time, and it carries on if the user leaves Settings.
    - Call `loadLibrary()` after any merge, including one that ends in `PartialMergeError` or a failed push, because books may already have been added.
    - Delivered as `syncNow`, `resync` and `answerConflicts` in `actions/run-sync.ts`. The action waits for `answerConflicts(choices)`; `answerConflicts(null)` cancels.
-4. ❌ **Invite action** — returns the code and expiry from `invites()`. The code is not stored.
+4. ✅ **Invite action** — returns the code and expiry from `invites()`. The code is not stored. Delivered as `createInvite` in `actions/create-invite.ts`. `runExclusive` marks the device expired for every action, not only a sync.
 5. ❌ **Failure messages** — one message for each case:
 
 | Case                               | What the user is told                                               |
