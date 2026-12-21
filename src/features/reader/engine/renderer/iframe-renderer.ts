@@ -1,8 +1,5 @@
 import { deriveOrnamentId, ORNAMENT_SVG_STRINGS } from "@/shared/ornaments";
-import type {
-  AppTheme,
-  ReaderFontId,
-} from "@/features/preferences/types/preferences.types";
+import type { AppTheme, ReaderFontId } from "@/types/preferences.types";
 import { getReaderFont } from "@/features/preferences/constants/reader-fonts";
 import {
   READER_BASE_STYLE,

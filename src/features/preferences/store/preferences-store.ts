@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AppTheme, ReaderFontId } from "../types/preferences.types";
+import type { AppTheme, ReaderFontId } from "@/types/preferences.types";
 
 export const FONT_SCALE_MIN = 0.8;
 export const FONT_SCALE_MAX = 1.6;

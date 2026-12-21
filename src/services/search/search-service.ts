@@ -6,7 +6,7 @@ import type {
   StoredSearchIndexEntry,
 } from "@/services/storage/storage-types";
 import { logger as rootLogger } from "@/shared/logger/logger";
-import { flattenToc } from "@/features/reader/utils/flatten-toc";
+import { flattenToc } from "@/services/epub/flatten-toc";
 import { hasIndex, putIndexEntries } from "./search-index";
 import { putChapterTexts } from "./chapter-text";
 import { toPlainText } from "./html-text";

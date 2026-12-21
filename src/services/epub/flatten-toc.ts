@@ -1,4 +1,4 @@
-import type { TocItem } from "@/services/epub/epub-types";
+import type { TocItem } from "./epub-types";
 
 export function flattenToc(
   items: TocItem[],
