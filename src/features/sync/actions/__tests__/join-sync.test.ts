@@ -101,6 +101,17 @@ describe("joinExistingUser", () => {
     expectIdle("healthy");
   });
 
+  it("calls onJoined after joining and before the first sync, never on refusal", async () => {
+    const onJoined = vi.fn(() => expect(syncNow).not.toHaveBeenCalled());
+    vi.mocked(joinSync).mockRejectedValueOnce(new NetworkError());
+    await expect(joinExistingUser("u1", "KEY", onJoined)).rejects.toThrow();
+    expect(onJoined).not.toHaveBeenCalled();
+
+    await joinExistingUser("u1", "KEY", onJoined);
+    expect(onJoined).toHaveBeenCalledOnce();
+    expect(syncNow).toHaveBeenCalledOnce();
+  });
+
   it("joins with a trimmed user id and moves to healthy", async () => {
     vi.mocked(joinSync).mockImplementation(async () =>
       writeCredentials(credentials),

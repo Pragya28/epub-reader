@@ -5,10 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { notify } from "@/components/toast/toast";
 import { ApiError } from "@/services/sync/sync-errors";
 
+import { setUpNewUser } from "../../actions/join-sync";
 import { answerConflicts, resync, syncNow } from "../../actions/run-sync";
 import { syncStore } from "../../store/sync-store";
 import { SyncSection } from "../sync-section";
 
+vi.mock("../../actions/join-sync");
 vi.mock("../../actions/run-sync", () => ({
   syncNow: vi.fn(),
   resync: vi.fn(),
@@ -87,6 +89,31 @@ describe("SyncSection", () => {
     vi.mocked(syncNow).mockRejectedValueOnce(new ApiError("server_error"));
     await userEvent.click(button("Sync now"));
     expect(notify.error).toHaveBeenCalledOnce();
+  });
+
+  it("asks for an invite code only when the server wants one", async () => {
+    syncStore.setState({ status: "unregistered", userId: null });
+    vi.mocked(setUpNewUser).mockResolvedValueOnce(null);
+    render(<SyncSection />);
+    expect(screen.queryByLabelText("Invite code")).toBeNull();
+
+    await userEvent.click(button("Set up sync"));
+    expect(setUpNewUser).toHaveBeenCalledWith();
+    expect(screen.getByLabelText("Invite code")).toHaveFocus();
+
+    await userEvent.click(button("Cancel"));
+    expect(button("Set up sync")).toBeInTheDocument();
+  });
+
+  it("opens the join form, user id filled, when the server forgot the device", async () => {
+    vi.mocked(syncNow).mockRejectedValueOnce(
+      new ApiError("invalid_credentials"),
+    );
+    render(<SyncSection />);
+
+    await userEvent.click(button("Sync now"));
+    expect(screen.getByLabelText("User ID")).toHaveValue("user-1");
+    expect(screen.getByLabelText("Encryption key")).toHaveFocus();
   });
 
   it("disables Sync now while an operation runs", () => {

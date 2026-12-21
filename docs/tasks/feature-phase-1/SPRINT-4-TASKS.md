@@ -72,8 +72,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - **Not set up:** "Set up sync" and "I already use sync on another device".
    - **Healthy:** last synced time and device count, "Sync now", user id with a copy button, "Show encryption key", "Invite someone".
    - **Expired:** "sync hasn't worked since [time]" and "Resync".
-   - Delivered in `src/features/sync/components/`, above Backup & Restore. "Sync now", "Resync" and copying the user id work. The setup, join, key and invite buttons are disabled until tasks 8–10 add what they open. Conflicts already open `BackupConflictDialog`, since a sync waits for that answer; task 11 changes its wording.
-8. ❌ **Setup and join forms** — invite code field only when required; user id and encryption key fields for joining. Labelled inputs, with errors shown beside the field and announced.
+   - Delivered in `src/features/sync/components/`, above Backup & Restore. "Sync now", "Resync" and copying the user id work. The key and invite buttons are disabled until tasks 9–10 add what they open. Conflicts already open `BackupConflictDialog`, since a sync waits for that answer; task 11 changes its wording.
+8. ✅ **Setup and join forms** — invite code field only when required; user id and encryption key fields for joining. Labelled inputs, with errors shown beside the field and announced.
+   - Delivered as `InviteForm` and `JoinForm` in `components/sync-forms.tsx`, opened inside the section. A failure that isn't about one field shows below both. The join form also opens, user id filled in, when a sync fails with `rejoin`.
+   - `joinExistingUser` takes an `onJoined` callback, so a refused join shows in the form and a failed first sync shows as a toast.
+   - Setup doesn't show the key or run the first sync until task 9 adds the dialog.
 9. ❌ **Encryption key dialog** — the key, a copy button and the warning that it can't be recovered. Closes only through an explicit "I've saved it" button, not Escape or an outside click.
    - "Show encryption key" opens the same dialog on a synced device, reading the stored key, with an ordinary close button. This covers a tab closed before the key was saved, and adding a device later.
 10. ❌ **Invite dialog** — the code, a copy button and the date it lapses.

@@ -10,7 +10,7 @@ A button press goes down through the layers; the result comes back up through th
 
 ```mermaid
 flowchart TD
-  UI["Settings: Sync section (planned)<br/>buttons, forms, dialogs"]
+  UI["Settings: Sync section<br/>buttons, forms, dialogs"]
   Actions["Actions: src/features/sync/actions<br/>what each button does"]
   Store["Store: src/features/sync/store<br/>what the screen shows"]
   Engine["Sync engine: src/services/sync<br/>server calls, encrypt, decrypt"]

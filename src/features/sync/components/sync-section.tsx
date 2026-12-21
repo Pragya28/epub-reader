@@ -1,4 +1,4 @@
-import type { FC, ReactNode } from "react";
+import { useState, type FC, type ReactNode } from "react";
 import {
   ArrowsClockwiseIcon,
   CopyIcon,
@@ -8,10 +8,13 @@ import {
 import { notify } from "@/components/toast/toast";
 import { Button } from "@/components/ui/button";
 import { BackupConflictDialog } from "@/features/library/components/backup-conflict-dialog";
+import { syncFailureOf } from "@/services/sync/sync-outcome";
 
+import { setUpNewUser } from "../actions/join-sync";
 import { answerConflicts, resync, syncNow } from "../actions/run-sync";
 import { syncStore } from "../store/sync-store";
 import { failureMessage } from "../utils/failure-message";
+import { InviteForm, JoinForm } from "./sync-forms";
 
 const Row: FC<{ title: string; detail: string; children: ReactNode }> = ({
   title,
@@ -40,13 +43,9 @@ function syncedDetail(
   return `Last synced at ${time} across ${devices}`;
 }
 
-async function runSync(start: () => Promise<boolean>) {
-  try {
-    if (await start()) notify.success("Library synced");
-  } catch (error) {
-    const message = failureMessage(error);
-    if (message) notify.error(message);
-  }
+function reportFailure(error: unknown) {
+  const message = failureMessage(error);
+  if (message) notify.error(message);
 }
 
 async function copyUserId(userId: string) {
@@ -61,6 +60,38 @@ async function copyUserId(userId: string) {
 export const SyncSection: FC = () => {
   const { status, userId, lastSyncedAt, deviceCount, inProgress, conflicts } =
     syncStore();
+  const [form, setForm] = useState<"invite" | "join" | null>(null);
+
+  const runSync = async (start: () => Promise<boolean>) => {
+    try {
+      if (await start()) notify.success("Library synced");
+    } catch (error) {
+      reportFailure(error);
+      if (syncFailureOf(error) === "rejoin") setForm("join");
+    }
+  };
+
+  const startSetup = async () => {
+    try {
+      if ((await setUpNewUser()) === null) setForm("invite");
+    } catch (error) {
+      reportFailure(error);
+    }
+  };
+
+  const closeForm = () => setForm(null);
+
+  if (form === "join" || (form === "invite" && status === "unregistered")) {
+    return (
+      <div className="rounded-sm border border-border bg-card">
+        {form === "join" ? (
+          <JoinForm userId={userId} onJoined={closeForm} onCancel={closeForm} />
+        ) : (
+          <InviteForm onCancel={closeForm} />
+        )}
+      </div>
+    );
+  }
 
   const syncIcon = inProgress ? (
     <SpinnerIcon weight="light" className="size-4 motion-safe:animate-spin" />
@@ -76,10 +107,21 @@ export const SyncSection: FC = () => {
             Keep your books, reading progress, and collections the same on every
             device. Your library is encrypted before it leaves this one.
           </span>
-          <Button variant="outline" size="sm" disabled>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={inProgress}
+            onClick={() => void startSetup()}
+          >
+            {inProgress && syncIcon}
             Set up sync
           </Button>
-          <Button variant="outline" size="sm" disabled>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={inProgress}
+            onClick={() => setForm("join")}
+          >
             I already use sync on another device
           </Button>
         </div>

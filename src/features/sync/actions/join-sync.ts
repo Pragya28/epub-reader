@@ -30,10 +30,12 @@ export function setUpNewUser(inviteCode?: string): Promise<string | null> {
 
 // Adds this device to an existing user, or adds it again once the server no
 // longer recognises it. Then runs the first sync, and resolves as `syncNow`
-// does. If only that sync fails, the device has still joined.
+// does. If only that sync fails, the device has still joined: `onJoined` runs
+// between the two, so a caller can tell which one failed.
 export async function joinExistingUser(
   userId: string,
   keyCode: string,
+  onJoined?: () => void,
 ): Promise<boolean> {
   await runExclusive(async () => {
     try {
@@ -47,5 +49,6 @@ export async function joinExistingUser(
       throw error;
     }
   });
+  onJoined?.();
   return syncNow();
 }
