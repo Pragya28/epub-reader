@@ -48,7 +48,7 @@ describe("EncryptionKeyDialog", () => {
     await user.click(button("Copy key"));
 
     expect(await navigator.clipboard.readText()).toBe("ABCD-EFGH");
-    expect(screen.getByRole("status")).toHaveTextContent("Key copied.");
+    expect(screen.getByRole("status")).toHaveTextContent("Copied the key.");
   });
 
   it("says how to copy by hand when the clipboard is refused", async () => {

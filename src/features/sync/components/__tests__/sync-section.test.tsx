@@ -6,11 +6,13 @@ import { notify } from "@/components/toast/toast";
 import { writeCredentials } from "@/services/sync/sync-credentials";
 import { ApiError } from "@/services/sync/sync-errors";
 
+import { createInvite } from "../../actions/create-invite";
 import { setUpNewUser } from "../../actions/join-sync";
 import { answerConflicts, resync, syncNow } from "../../actions/run-sync";
 import { syncStore } from "../../store/sync-store";
 import { SyncSection } from "../sync-section";
 
+vi.mock("../../actions/create-invite");
 vi.mock("../../actions/join-sync");
 vi.mock("../../actions/run-sync", () => ({
   syncNow: vi.fn(),
@@ -136,6 +138,30 @@ describe("SyncSection", () => {
 
     await userEvent.click(button("Close"));
     expect(syncNow).not.toHaveBeenCalled();
+  });
+
+  it("creates an invite when asked, and forgets it once closed", async () => {
+    vi.mocked(createInvite).mockResolvedValueOnce({
+      code: "WXYZ-1234",
+      expiresAt: "2026-12-28T10:00:00.000Z",
+    });
+    render(<SyncSection />);
+    expect(createInvite).not.toHaveBeenCalled();
+
+    await userEvent.click(button("Invite someone"));
+    expect(screen.getByText("WXYZ-1234")).toBeInTheDocument();
+
+    await userEvent.click(button("Close"));
+    expect(screen.queryByText("WXYZ-1234")).toBeNull();
+  });
+
+  it("reports a failed invite without opening the dialog", async () => {
+    vi.mocked(createInvite).mockRejectedValueOnce(new ApiError("server_error"));
+    render(<SyncSection />);
+
+    await userEvent.click(button("Invite someone"));
+    expect(notify.error).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
   it("opens the join form, user id filled, when the server forgot the device", async () => {

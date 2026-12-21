@@ -11,11 +11,13 @@ import { BackupConflictDialog } from "@/features/library/components/backup-confl
 import { readCredentials } from "@/services/sync/sync-credentials";
 import { syncFailureOf } from "@/services/sync/sync-outcome";
 
+import { createInvite, type Invite } from "../actions/create-invite";
 import { setUpNewUser } from "../actions/join-sync";
 import { answerConflicts, resync, syncNow } from "../actions/run-sync";
 import { syncStore } from "../store/sync-store";
 import { failureMessage } from "../utils/failure-message";
 import { EncryptionKeyDialog } from "./encryption-key-dialog";
+import { InviteDialog } from "./invite-dialog";
 import { InviteForm, JoinForm } from "./sync-forms";
 
 const Row: FC<{ title: string; detail: string; children: ReactNode }> = ({
@@ -67,13 +69,26 @@ export const SyncSection: FC = () => {
     keyCode: string;
     mustSave: boolean;
   } | null>(null);
+  const [invite, setInvite] = useState<Invite | null>(null);
+
+  const handleFailure = (error: unknown) => {
+    reportFailure(error);
+    if (syncFailureOf(error) === "rejoin") setForm("join");
+  };
 
   const runSync = async (start: () => Promise<boolean>) => {
     try {
       if (await start()) notify.success("Library synced");
     } catch (error) {
-      reportFailure(error);
-      if (syncFailureOf(error) === "rejoin") setForm("join");
+      handleFailure(error);
+    }
+  };
+
+  const inviteSomeone = async () => {
+    try {
+      setInvite(await createInvite());
+    } catch (error) {
+      handleFailure(error);
     }
   };
 
@@ -188,7 +203,16 @@ export const SyncSection: FC = () => {
             <Button variant="outline" size="sm" onClick={showStoredKey}>
               Show encryption key
             </Button>
-            <Button variant="outline" size="sm" disabled>
+            {/* Stays focusable while it runs, so closing the dialog can
+                return focus here. */}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={inProgress}
+              focusableWhenDisabled
+              className="aria-disabled:opacity-50"
+              onClick={() => void inviteSomeone()}
+            >
               Invite someone
             </Button>
           </div>
@@ -218,6 +242,10 @@ export const SyncSection: FC = () => {
       )}
 
       {shownKey && <EncryptionKeyDialog {...shownKey} onClose={closeKey} />}
+
+      {invite && (
+        <InviteDialog invite={invite} onClose={() => setInvite(null)} />
+      )}
 
       {conflicts && (
         <BackupConflictDialog
