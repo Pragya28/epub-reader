@@ -58,11 +58,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | `registration_rejected`            | The user id or key is wrong, without saying which                   |
 | `KeyCodeError`                     | The typo message it already carries                                 |
 
-6. ❌ **Tests** — every path in the UX flow diagram, state after a reload, each row above, cancelling a conflict, and a second sync press while one is running.
+6. ✅ **Tests** — every path in the UX flow diagram, state after a reload, each row above, cancelling a conflict, and a second sync press while one is running. `src/features/sync/__tests__/sync-flow.test.ts` runs the real actions, store, engine and encryption against a fake server; the rest sit beside the code they cover.
 
 ### Done Criteria
 
-❌ The sync state machine is fully driven by actions, correct with no UI attached yet.
+✅ The sync state machine is fully driven by actions, correct with no UI attached yet.
 
 ---
 
