@@ -96,7 +96,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 3 — Manual Export/Import Encryption
 
-15. ❌ **Passphrase encryption** — in `services/backup/`, wrapping the existing `encryptArchive`/`decryptArchive`.
+15. ✅ **Passphrase encryption** — in `services/backup/`, wrapping the existing `encryptArchive`/`decryptArchive`. Delivered as `encryptWithPassphrase`, `decryptWithPassphrase` and `isPassphraseEncrypted` in `passphrase-encryption.ts`.
     - Derive the key with the browser's built-in PBKDF2-SHA-256 and a random salt per file. No new package.
     - File layout: a Librune marker, format version, salt, then the existing envelope. The marker is how import tells an encrypted backup from a plain ZIP or an unrelated file. The sync archive format is unchanged.
 16. ❌ **Export option** — an "Encrypt with a passphrase" checkbox on the Export row, with passphrase and confirm fields and a warning that a forgotten passphrase can't be recovered. Off by default; unencrypted export is unchanged.
