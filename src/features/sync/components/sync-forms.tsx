@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { KeyCodeError } from "@/services/backup/encryption-key-code";
 
 import { joinExistingUser, setUpNewUser } from "../actions/join-sync";
+import { useSyncBlocked } from "../hooks/use-sync-blocked";
 import { syncStore } from "../store/sync-store";
 import { failureMessage } from "../utils/failure-message";
 
@@ -58,11 +59,12 @@ const SyncForm: FC<{
   children: ReactNode;
 }> = ({ title, detail, submitLabel, onSubmit, onCancel, children }) => {
   const inProgress = syncStore((s) => s.inProgress);
+  const blocked = useSyncBlocked();
   const titleId = useId();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!inProgress) void onSubmit(new FormData(event.currentTarget));
+    if (!blocked) void onSubmit(new FormData(event.currentTarget));
   };
 
   return (
@@ -93,7 +95,7 @@ const SyncForm: FC<{
         <Button
           type="submit"
           size="sm"
-          disabled={inProgress}
+          disabled={blocked}
           focusableWhenDisabled
           className="aria-disabled:opacity-50"
         >

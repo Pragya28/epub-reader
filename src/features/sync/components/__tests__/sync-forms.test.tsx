@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { notify } from "@/components/toast/toast";
 import { KeyCodeError } from "@/services/backup/encryption-key-code";
+import { backupStore } from "@/features/library/store/backup-store";
 import { ApiError, NetworkError } from "@/services/sync/sync-errors";
 
 import { joinExistingUser, setUpNewUser } from "../../actions/join-sync";
@@ -18,6 +19,7 @@ vi.mock("@/components/toast/toast", () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   syncStore.setState({ inProgress: false });
+  backupStore.setState(backupStore.getInitialState());
 });
 
 describe("InviteForm", () => {
@@ -66,6 +68,14 @@ describe("JoinForm", () => {
     );
     expect(onJoined).toHaveBeenCalledOnce();
     expect(notify.success).toHaveBeenCalledWith("Library synced");
+  });
+
+  it("can't join while a backup runs", async () => {
+    backupStore.setState({ exporting: true });
+    await join();
+    await userEvent.type(screen.getByLabelText("Encryption key"), "{Enter}");
+
+    expect(joinExistingUser).not.toHaveBeenCalled();
   });
 
   it("shows a mistyped key beside the key field", async () => {

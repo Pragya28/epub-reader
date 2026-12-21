@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -7,6 +7,8 @@ import { SettingsScreen } from "../settings-screen";
 vi.mock("@/features/library/actions/reset-library", () => ({
   resetLibrary: vi.fn().mockResolvedValue(undefined),
 }));
+import { backupStore } from "@/features/library/store/backup-store";
+import { syncStore } from "@/features/sync/store/sync-store";
 import { preferencesStore } from "@/features/preferences/store/preferences-store";
 import { searchMaintenanceStore } from "@/features/library/store/search-maintenance-store";
 
@@ -35,6 +37,8 @@ describe("SettingsScreen", () => {
       failedCount: 0,
       lastRebuiltAt: null,
     });
+    backupStore.setState(backupStore.getInitialState());
+    syncStore.setState(syncStore.getInitialState());
   });
 
   it("renders theme controls and the collapsed current typeface", () => {
@@ -193,6 +197,40 @@ describe("SettingsScreen", () => {
     expect(
       screen.getByRole("button", { name: /^import$/i }),
     ).toBeInTheDocument();
+  });
+
+  it("blocks export, import and delete while a sync runs", () => {
+    syncStore.setState({ status: "healthy", inProgress: true });
+    renderScreen();
+
+    expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Import" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Delete all" })).toBeDisabled();
+  });
+
+  it.each(["exporting", "importing"])(
+    "blocks syncing and the other library actions while %s",
+    (running) => {
+      syncStore.setState({ status: "healthy" });
+      backupStore.setState({ [running]: true });
+      renderScreen();
+
+      for (const name of ["Sync now", "Export", "Import", "Delete all"]) {
+        expect(screen.getByRole("button", { name })).toBeDisabled();
+      }
+    },
+  );
+
+  it("warns that a sync brings deleted books back, only when sync is on", async () => {
+    const user = userEvent.setup();
+    renderScreen();
+    await user.click(screen.getByRole("button", { name: "Delete all" }));
+    expect(screen.getByRole("alertdialog")).not.toHaveTextContent(/sync/i);
+
+    act(() => syncStore.setState({ status: "healthy" }));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      /next sync brings your library back/,
+    );
   });
 
   it("opens the reset confirmation dialog", async () => {

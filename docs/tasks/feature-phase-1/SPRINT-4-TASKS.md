@@ -81,7 +81,10 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - Delivered as `EncryptionKeyDialog`. After setup, "I've saved it" starts the first sync. The copy result shows inside the dialog, because screen readers can't reach a toast while a dialog is open.
 10. ✅ **Invite dialog** — the code, a copy button and the date it lapses. Delivered as `InviteDialog`; it and `EncryptionKeyDialog` share `CodeDialog`, which holds the copy button and its result.
 11. ✅ **Conflict dialog** — `BackupConflictDialog` is reused for sync, which passes `takeLabel` ("Use the synced position"); restore keeps "Use backup's".
-12. ❌ **Block overlapping work** — disable Export, Import and "Delete all" during a sync, and "Sync now" during those.
+12. ✅ **Block overlapping work** — disable Export, Import and "Delete all" during a sync, and "Sync now" during those.
+    - Export, Import and "Delete all" also block each other. Setup, joining and "Resync" are blocked like "Sync now", since each leads to a sync. "Delete all" blocks the rest by being a modal dialog.
+    - `backup-store.ts` holds the export and import state, so it survives leaving Settings.
+    - With sync set up, the "Delete all" confirmation says the next sync brings the library back.
 13. ✅ **Audit fixes in `settings-screen.tsx`** — version line contrast (P1: 3.12:1 light, 3.74:1 dark, needs 4.5:1) and names for the two progress bars (P2). The version line uses `text-muted-foreground` at full opacity (8.94:1 light, 8.37:1 dark); the bars are named "Storage space used" and "Search index rebuild".
 14. ❌ **Tests** — one rendering test per state; both key dialog copy results (copied, clipboard refused) and its warning; each copy button has a distinct accessible name, since Diagnostics already has a "Copy".
 
@@ -133,7 +136,7 @@ Each has a default that applies unless you say otherwise.
 
 - **Encrypted file extension** — default `.librune`, because the file is no longer a ZIP. Needs checking in the iOS file picker.
 - **Passphrase rules** — default: any non-empty passphrase, typed twice, with no strength meter.
-- **"Delete all" while sync is set up** — the next sync brings the library back. Default: say so in the confirmation text when sync is on.
+- **"Delete all" while sync is set up** — the next sync brings the library back. The confirmation text says so when sync is on.
 
 # Deferred / Out of Scope
 

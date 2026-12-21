@@ -14,6 +14,7 @@ import { syncFailureOf } from "@/services/sync/sync-outcome";
 import { createInvite, type Invite } from "../actions/create-invite";
 import { setUpNewUser } from "../actions/join-sync";
 import { answerConflicts, resync, syncNow } from "../actions/run-sync";
+import { useSyncBlocked } from "../hooks/use-sync-blocked";
 import { syncStore } from "../store/sync-store";
 import { failureMessage } from "../utils/failure-message";
 import { EncryptionKeyDialog } from "./encryption-key-dialog";
@@ -64,6 +65,7 @@ async function copyUserId(userId: string) {
 export const SyncSection: FC = () => {
   const { status, userId, lastSyncedAt, deviceCount, inProgress, conflicts } =
     syncStore();
+  const blocked = useSyncBlocked();
   const [form, setForm] = useState<"invite" | "join" | null>(null);
   const [shownKey, setShownKey] = useState<{
     keyCode: string;
@@ -151,7 +153,7 @@ export const SyncSection: FC = () => {
           <Button
             variant="outline"
             size="sm"
-            disabled={inProgress}
+            disabled={blocked}
             onClick={() => void startSetup()}
           >
             {inProgress && syncIcon}
@@ -178,7 +180,7 @@ export const SyncSection: FC = () => {
               variant="outline"
               size="sm"
               className="shrink-0"
-              disabled={inProgress}
+              disabled={blocked}
               onClick={() => void runSync(syncNow)}
             >
               {syncIcon}
@@ -232,7 +234,7 @@ export const SyncSection: FC = () => {
             variant="outline"
             size="sm"
             className="shrink-0"
-            disabled={inProgress}
+            disabled={blocked}
             onClick={() => void runSync(resync)}
           >
             {syncIcon}

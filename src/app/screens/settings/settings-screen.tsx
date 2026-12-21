@@ -48,6 +48,7 @@ import { resetLibrary } from "@/features/library/actions/reset-library";
 import { reconcileOrphanedRows } from "@/services/storage/reconcile";
 import { BackupConflictDialog } from "@/features/library/components/backup-conflict-dialog";
 import { ConfirmDeleteDialog } from "@/features/library/components/confirm-delete-dialog";
+import { syncStore } from "@/features/sync/store/sync-store";
 import { SyncSection } from "@/features/sync/components/sync-section";
 import { formatBytes } from "@/utils/format-bytes";
 
@@ -98,6 +99,9 @@ export const SettingsScreen: FC = () => {
     resolveConflicts,
     cancelImport,
   } = useBackup();
+  const { status: syncStatus, inProgress: syncing } = syncStore();
+  // Each of these reads or rewrites the whole library, so one runs at a time.
+  const libraryBusy = exporting || importing || syncing;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [repairing, setRepairing] = useState(false);
@@ -489,6 +493,7 @@ export const SettingsScreen: FC = () => {
                   variant="outline"
                   size="sm"
                   className="shrink-0 text-destructive"
+                  disabled={libraryBusy}
                   onClick={() => setResetOpen(true)}
                 >
                   <TrashIcon weight="light" className="size-4" />
@@ -539,7 +544,7 @@ export const SettingsScreen: FC = () => {
                   variant="outline"
                   size="sm"
                   className="shrink-0"
-                  disabled={exporting}
+                  disabled={libraryBusy}
                   onClick={() => void exportNow()}
                 >
                   {exporting ? (
@@ -567,7 +572,7 @@ export const SettingsScreen: FC = () => {
                   variant="outline"
                   size="sm"
                   className="shrink-0"
-                  disabled={importing}
+                  disabled={libraryBusy}
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {importing ? (
@@ -611,7 +616,11 @@ export const SettingsScreen: FC = () => {
           open={resetOpen}
           onOpenChange={setResetOpen}
           title="Delete all books & data?"
-          description="This removes every book, cover, collection, and reading position from this device. Your saved backups are not affected. This can't be undone."
+          description={
+            syncStatus === "unregistered"
+              ? "This removes every book, cover, collection, and reading position from this device. Your saved backups are not affected. This can't be undone."
+              : "This removes every book, cover, collection, and reading position from this device. Your synced copy and saved backups are not affected, so the next sync brings your library back."
+          }
           onConfirm={handleReset}
         />
       </main>
