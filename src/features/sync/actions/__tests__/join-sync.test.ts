@@ -6,8 +6,10 @@ import { joinSync, setupSync } from "@/services/sync/sync-join";
 
 import { syncStore } from "../../store/sync-store";
 import { joinExistingUser, setUpNewUser } from "../join-sync";
+import { syncNow } from "../run-sync";
 
 vi.mock("@/services/sync/sync-join");
+vi.mock("../run-sync");
 
 const credentials = {
   userId: "u1",
@@ -81,6 +83,24 @@ describe("setUpNewUser", () => {
 });
 
 describe("joinExistingUser", () => {
+  it("runs the first sync after joining", async () => {
+    vi.mocked(syncNow).mockImplementation(async () => {
+      expect(syncStore.getState().inProgress).toBe(false);
+      return true;
+    });
+    expect(await joinExistingUser("u1", "KEY")).toBe(true);
+    expect(syncNow).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays joined when the first sync fails", async () => {
+    vi.mocked(joinSync).mockImplementation(async () =>
+      writeCredentials(credentials),
+    );
+    vi.mocked(syncNow).mockRejectedValueOnce(new NetworkError());
+    await expect(joinExistingUser("u1", "KEY")).rejects.toThrow();
+    expectIdle("healthy");
+  });
+
   it("joins with a trimmed user id and moves to healthy", async () => {
     vi.mocked(joinSync).mockImplementation(async () =>
       writeCredentials(credentials),
@@ -117,6 +137,7 @@ describe("joinExistingUser", () => {
     await expect(joinExistingUser("nope", "KEY")).rejects.toMatchObject({
       code: "registration_rejected",
     });
+    expect(syncNow).not.toHaveBeenCalled();
     expectIdle("unregistered");
   });
 

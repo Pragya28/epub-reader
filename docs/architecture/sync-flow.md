@@ -24,7 +24,7 @@ flowchart TD
   Store -->|show| UI
   Actions -->|update| Store
   Actions -->|run| Engine
-  Actions -.->|"hands over (planned)"| Library
+  Actions -.->|"hands over"| Library
   Engine <--> Saved
   Saved -->|refresh| Store
   Engine -->|small requests| Server
@@ -56,7 +56,7 @@ stateDiagram-v2
 
 ## 3. Starting sync
 
-There are two ways in, and both end with a first sync **(planned)**.
+There are two ways in, and both end with a first sync. Joining starts it by itself; after setup, closing the key dialog starts it.
 
 ```mermaid
 flowchart TD
@@ -73,7 +73,7 @@ flowchart TD
   Right -->|No| Again["Say one of them is wrong"]
   Again --> Join
 
-  Key --> First["First sync (planned)"]
+  Key --> First["First sync"]
   Right -->|Yes| First
 ```
 
@@ -84,7 +84,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
   actor You
-  participant App as Sync action (planned)
+  participant App as Sync action
   participant Engine as Sync engine
   participant Server
   participant Blob as Blob storage

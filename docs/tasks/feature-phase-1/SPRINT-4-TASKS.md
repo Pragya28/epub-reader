@@ -36,11 +36,12 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - Setup is tried without an invite code; `invite_required` makes the form ask for one.
    - Setup returns the key code for the dialog. The first sync runs after the dialog is closed; join syncs straight away.
    - The server requires a device label and the UX has no field for one, so derive it from the browser and platform.
-   - Delivered as `setUpNewUser` (returns `null` when an invite is needed) and `joinExistingUser` in `actions/join-sync.ts`. `run-exclusive.ts` allows one operation at a time. Setup refuses to replace stored credentials, and a malformed user id is reported as `registration_rejected`. The first sync after each is wired in task 3.
-3. ❌ **Sync and recover actions** — wrap `startSync` and `recoverSync` with the library functions.
+   - Delivered as `setUpNewUser` (returns `null` when an invite is needed) and `joinExistingUser` in `actions/join-sync.ts`. `run-exclusive.ts` allows one operation at a time. Setup refuses to replace stored credentials, and a malformed user id is reported as `registration_rejected`. Joining runs the first sync itself; after setup, the key dialog starts it (task 9).
+3. ✅ **Sync and recover actions** — wrap `startSync` and `recoverSync` with the library functions.
    - Conflicts go to the store; the action resumes with the user's choices. Cancelling drops the sync with nothing written or pushed.
    - Only one sync runs at a time, and it carries on if the user leaves Settings.
    - Call `loadLibrary()` after any merge, including one that ends in `PartialMergeError` or a failed push, because books may already have been added.
+   - Delivered as `syncNow`, `resync` and `answerConflicts` in `actions/run-sync.ts`. The action waits for `answerConflicts(choices)`; `answerConflicts(null)` cancels.
 4. ❌ **Invite action** — returns the code and expiry from `invites()`. The code is not stored.
 5. ❌ **Failure messages** — one message for each case:
 
