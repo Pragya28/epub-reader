@@ -12,6 +12,7 @@ import {
   CopyIcon,
   ShareNetworkIcon,
   ArchiveBoxIcon,
+  DevicesIcon,
   UploadSimpleIcon,
   TrashIcon,
   SpinnerIcon,
@@ -47,6 +48,7 @@ import { resetLibrary } from "@/features/library/actions/reset-library";
 import { reconcileOrphanedRows } from "@/services/storage/reconcile";
 import { BackupConflictDialog } from "@/features/library/components/backup-conflict-dialog";
 import { ConfirmDeleteDialog } from "@/features/library/components/confirm-delete-dialog";
+import { SyncSection } from "@/features/sync/components/sync-section";
 import { formatBytes } from "@/utils/format-bytes";
 
 const SectionHeader: FC<{ icon: ReactNode; children: string }> = ({
@@ -494,6 +496,20 @@ export const SettingsScreen: FC = () => {
                 </Button>
               </div>
             </div>
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <SectionHeader
+              icon={
+                <DevicesIcon
+                  className="size-4 text-muted-foreground"
+                  weight="light"
+                />
+              }
+            >
+              Sync
+            </SectionHeader>
+            <SyncSection />
           </section>
 
           <section className="flex flex-col gap-3">
