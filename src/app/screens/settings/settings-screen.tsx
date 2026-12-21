@@ -320,7 +320,9 @@ export const SettingsScreen: FC = () => {
                 </Button>
               </div>
 
-              {status === "running" && <Progress value={progress} />}
+              {status === "running" && (
+                <Progress value={progress} aria-label="Search index rebuild" />
+              )}
             </div>
           </section>
 
@@ -348,7 +350,10 @@ export const SettingsScreen: FC = () => {
                       {formatBytes(estimate.quotaBytes)}
                     </span>
                   </div>
-                  <Progress value={estimate.percentUsed} />
+                  <Progress
+                    value={estimate.percentUsed}
+                    aria-label="Storage space used"
+                  />
                 </div>
               )}
 
@@ -575,7 +580,7 @@ export const SettingsScreen: FC = () => {
           </section>
         </div>
 
-        <p className="text-ui-sm text-muted-foreground/60 text-center pt-4">
+        <p className="text-ui-sm text-muted-foreground text-center pt-4">
           Librune v{__APP_VERSION__}
         </p>
 
