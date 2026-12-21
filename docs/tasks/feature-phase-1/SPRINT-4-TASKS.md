@@ -28,9 +28,10 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 1 — Sync State & Actions
 
-1. ❌ **`sync-store.ts`** — state (`unregistered` / `healthy` / `expired`), user id, last-synced time, device count, in-progress flag and pending conflicts, filled from `readCredentials()`.
+1. ✅ **`sync-store.ts`** — state (`unregistered` / `healthy` / `expired`), user id, last-synced time, device count, in-progress flag and pending conflicts, filled from `readCredentials()`.
    - Expired when a sync fails with `expired`, or when `lastSyncedAt` is more than 7 days old. The second rule survives a reload. It can be early, which is harmless: `recoverSync` accepts a token that still works.
    - A device that is set up but has never synced is `healthy` with "Not synced yet".
+   - Delivered in `src/features/sync/store/`. `statusOf(credentials, now)` holds the rule; `refresh()` re-reads `localStorage` after each action, and `markExpired()` records a failure until the next refresh.
 2. ❌ **Set up and join actions** — wrap `setupSync` and `joinSync`.
    - Setup is tried without an invite code; `invite_required` makes the form ask for one.
    - Setup returns the key code for the dialog. The first sync runs after the dialog is closed; join syncs straight away.
