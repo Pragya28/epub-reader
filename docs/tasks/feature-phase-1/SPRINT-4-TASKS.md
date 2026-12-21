@@ -32,10 +32,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - Expired when a sync fails with `expired`, or when `lastSyncedAt` is more than 7 days old. The second rule survives a reload. It can be early, which is harmless: `recoverSync` accepts a token that still works.
    - A device that is set up but has never synced is `healthy` with "Not synced yet".
    - Delivered in `src/features/sync/store/`. `statusOf(credentials, now)` holds the rule; `refresh()` re-reads `localStorage` after each action, and `markExpired()` records a failure until the next refresh.
-2. ❌ **Set up and join actions** — wrap `setupSync` and `joinSync`.
+2. ✅ **Set up and join actions** — wrap `setupSync` and `joinSync`.
    - Setup is tried without an invite code; `invite_required` makes the form ask for one.
    - Setup returns the key code for the dialog. The first sync runs after the dialog is closed; join syncs straight away.
    - The server requires a device label and the UX has no field for one, so derive it from the browser and platform.
+   - Delivered as `setUpNewUser` (returns `null` when an invite is needed) and `joinExistingUser` in `actions/join-sync.ts`. `run-exclusive.ts` allows one operation at a time. Setup refuses to replace stored credentials, and a malformed user id is reported as `registration_rejected`. The first sync after each is wired in task 3.
 3. ❌ **Sync and recover actions** — wrap `startSync` and `recoverSync` with the library functions.
    - Conflicts go to the store; the action resumes with the user's choices. Cancelling drops the sync with nothing written or pushed.
    - Only one sync runs at a time, and it carries on if the user leaves Settings.
