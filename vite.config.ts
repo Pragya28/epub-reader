@@ -7,6 +7,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import svgr from "vite-plugin-svgr";
 import path from "path";
 import { readFileSync } from "fs";
+import { devApi } from "./backend/dev/vite-dev-api";
 
 const { version: appVersion } = JSON.parse(
   readFileSync(path.resolve(__dirname, "package.json"), "utf-8"),
@@ -21,6 +22,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     svgr(),
+    devApi(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon.png"],
