@@ -8,12 +8,14 @@ import {
 import { notify } from "@/components/toast/toast";
 import { Button } from "@/components/ui/button";
 import { BackupConflictDialog } from "@/features/library/components/backup-conflict-dialog";
+import { readCredentials } from "@/services/sync/sync-credentials";
 import { syncFailureOf } from "@/services/sync/sync-outcome";
 
 import { setUpNewUser } from "../actions/join-sync";
 import { answerConflicts, resync, syncNow } from "../actions/run-sync";
 import { syncStore } from "../store/sync-store";
 import { failureMessage } from "../utils/failure-message";
+import { EncryptionKeyDialog } from "./encryption-key-dialog";
 import { InviteForm, JoinForm } from "./sync-forms";
 
 const Row: FC<{ title: string; detail: string; children: ReactNode }> = ({
@@ -61,6 +63,10 @@ export const SyncSection: FC = () => {
   const { status, userId, lastSyncedAt, deviceCount, inProgress, conflicts } =
     syncStore();
   const [form, setForm] = useState<"invite" | "join" | null>(null);
+  const [shownKey, setShownKey] = useState<{
+    keyCode: string;
+    mustSave: boolean;
+  } | null>(null);
 
   const runSync = async (start: () => Promise<boolean>) => {
     try {
@@ -71,12 +77,32 @@ export const SyncSection: FC = () => {
     }
   };
 
+  const showNewKey = (keyCode: string) => {
+    setForm(null);
+    setShownKey({ keyCode, mustSave: true });
+  };
+
   const startSetup = async () => {
     try {
-      if ((await setUpNewUser()) === null) setForm("invite");
+      const keyCode = await setUpNewUser();
+      if (keyCode === null) setForm("invite");
+      else showNewKey(keyCode);
     } catch (error) {
       reportFailure(error);
     }
+  };
+
+  const showStoredKey = () => {
+    const credentials = readCredentials();
+    if (credentials) {
+      setShownKey({ keyCode: credentials.keyCode, mustSave: false });
+    }
+  };
+
+  const closeKey = () => {
+    setShownKey(null);
+    // The first sync waits until the new key has been saved.
+    if (shownKey?.mustSave) void runSync(syncNow);
   };
 
   const closeForm = () => setForm(null);
@@ -87,7 +113,7 @@ export const SyncSection: FC = () => {
         {form === "join" ? (
           <JoinForm userId={userId} onJoined={closeForm} onCancel={closeForm} />
         ) : (
-          <InviteForm onCancel={closeForm} />
+          <InviteForm onSetUp={showNewKey} onCancel={closeForm} />
         )}
       </div>
     );
@@ -159,7 +185,7 @@ export const SyncSection: FC = () => {
             </Row>
           )}
           <div className="flex flex-wrap gap-2 px-4 py-3">
-            <Button variant="outline" size="sm" disabled>
+            <Button variant="outline" size="sm" onClick={showStoredKey}>
               Show encryption key
             </Button>
             <Button variant="outline" size="sm" disabled>
@@ -190,6 +216,8 @@ export const SyncSection: FC = () => {
           </Button>
         </Row>
       )}
+
+      {shownKey && <EncryptionKeyDialog {...shownKey} onClose={closeKey} />}
 
       {conflicts && (
         <BackupConflictDialog

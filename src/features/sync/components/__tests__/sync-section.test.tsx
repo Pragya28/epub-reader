@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { notify } from "@/components/toast/toast";
+import { writeCredentials } from "@/services/sync/sync-credentials";
 import { ApiError } from "@/services/sync/sync-errors";
 
 import { setUpNewUser } from "../../actions/join-sync";
@@ -26,6 +27,7 @@ const button = (name: string) => screen.getByRole("button", { name });
 describe("SyncSection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     syncStore.setState({
       status: "healthy",
       userId: "user-1",
@@ -103,6 +105,37 @@ describe("SyncSection", () => {
 
     await userEvent.click(button("Cancel"));
     expect(button("Set up sync")).toBeInTheDocument();
+  });
+
+  it("shows the new key after setup, and syncs once it is saved", async () => {
+    syncStore.setState({ status: "unregistered", userId: null });
+    vi.mocked(setUpNewUser).mockResolvedValueOnce("NEW-KEY");
+    render(<SyncSection />);
+
+    await userEvent.click(button("Set up sync"));
+    expect(screen.getByText("NEW-KEY")).toBeInTheDocument();
+    expect(syncNow).not.toHaveBeenCalled();
+
+    await userEvent.click(button("I've saved it"));
+    expect(screen.queryByText("NEW-KEY")).toBeNull();
+    expect(syncNow).toHaveBeenCalledOnce();
+  });
+
+  it("shows the stored key only when asked, without syncing", async () => {
+    writeCredentials({
+      userId: "user-1",
+      keyCode: "OLD-KEY",
+      token: "t",
+      lastSyncedAt: SYNCED_AT,
+    });
+    render(<SyncSection />);
+    expect(screen.queryByText("OLD-KEY")).toBeNull();
+
+    await userEvent.click(button("Show encryption key"));
+    expect(screen.getByText("OLD-KEY")).toBeInTheDocument();
+
+    await userEvent.click(button("Close"));
+    expect(syncNow).not.toHaveBeenCalled();
   });
 
   it("opens the join form, user id filled, when the server forgot the device", async () => {

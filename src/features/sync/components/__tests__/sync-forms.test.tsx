@@ -25,7 +25,8 @@ describe("InviteForm", () => {
     vi.mocked(setUpNewUser).mockRejectedValueOnce(
       new ApiError("invite_invalid"),
     );
-    render(<InviteForm onCancel={vi.fn()} />);
+    const onSetUp = vi.fn();
+    render(<InviteForm onSetUp={onSetUp} onCancel={vi.fn()} />);
 
     const field = screen.getByLabelText("Invite code");
     await userEvent.type(field, "ABCD{Enter}");
@@ -34,6 +35,10 @@ describe("InviteForm", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/isn't valid/);
     expect(field).toBeInvalid();
     expect(field).toHaveAccessibleDescription(/isn't valid/);
+
+    vi.mocked(setUpNewUser).mockResolvedValueOnce("KEY-CODE");
+    await userEvent.type(field, "{Enter}");
+    expect(onSetUp).toHaveBeenCalledWith("KEY-CODE");
   });
 });
 

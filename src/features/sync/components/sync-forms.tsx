@@ -110,9 +110,11 @@ const SyncForm: FC<{
   );
 };
 
-// Shown once the server has asked for an invite code. The section replaces it
-// when setup succeeds, because the device is then no longer unregistered.
-export const InviteForm: FC<{ onCancel: () => void }> = ({ onCancel }) => {
+// Shown once the server has asked for an invite code.
+export const InviteForm: FC<{
+  onSetUp: (keyCode: string) => void;
+  onCancel: () => void;
+}> = ({ onSetUp, onCancel }) => {
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (values: FormData) => {
@@ -120,6 +122,7 @@ export const InviteForm: FC<{ onCancel: () => void }> = ({ onCancel }) => {
     try {
       const keyCode = await setUpNewUser(String(values.get("inviteCode")));
       if (keyCode === null) setError("Enter an invite code.");
+      else onSetUp(keyCode);
     } catch (failure) {
       setError(failureMessage(failure));
     }

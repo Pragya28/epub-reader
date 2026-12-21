@@ -2,8 +2,6 @@
 
 Sync copies your whole library between devices through a server that can't read it. You press a button; the app downloads the shared copy, merges it with this device's library, and uploads the result.
 
-Everything below exists except the parts marked **(planned)**, which Sprint 4 is building: see [SPRINT-4-TASKS.md](../tasks/feature-phase-1/SPRINT-4-TASKS.md).
-
 ## 1. The pieces
 
 A button press goes down through the layers; the result comes back up through the store.
@@ -66,7 +64,7 @@ flowchart TD
   Setup --> Invite{"Does the server<br/>want an invite?"}
   Invite -->|Yes| Ask["Ask for the invite code"]
   Ask --> Setup
-  Invite -->|No| Key["Show the key to save<br/>(planned)"]
+  Invite -->|No| Key["Show the key to save"]
 
   Start -->|Yes| Join["joinExistingUser<br/>user id and key"]
   Join --> Right{"Are both right?"}
