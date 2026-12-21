@@ -86,11 +86,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
     - `backup-store.ts` holds the export and import state, so it survives leaving Settings.
     - With sync set up, the "Delete all" confirmation says the next sync brings the library back.
 13. ✅ **Audit fixes in `settings-screen.tsx`** — version line contrast (P1: 3.12:1 light, 3.74:1 dark, needs 4.5:1) and names for the two progress bars (P2). The version line uses `text-muted-foreground` at full opacity (8.94:1 light, 8.37:1 dark); the bars are named "Storage space used" and "Search index rebuild".
-14. ❌ **Tests** — one rendering test per state; both key dialog copy results (copied, clipboard refused) and its warning; each copy button has a distinct accessible name, since Diagnostics already has a "Copy".
+14. ✅ **Tests** — one rendering test per state; both key dialog copy results (copied, clipboard refused) and its warning; each copy button has a distinct accessible name, since Diagnostics already has a "Copy". The copy button names are checked in `settings-screen.test.tsx`; the rest sit beside the sync components.
 
 ### Done Criteria
 
-❌ Settings correctly reflects all three states and the key dialog behaves as specified.
+✅ Settings correctly reflects all three states and the key dialog behaves as specified.
 
 ---
 
