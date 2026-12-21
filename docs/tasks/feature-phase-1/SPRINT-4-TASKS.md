@@ -68,22 +68,29 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 2 — Settings UI
 
-7. ❌ **`sync-section.tsx`** — its own Settings section, rendered by `settings-screen.tsx`.
+7. ✅ **`sync-section.tsx`** — its own Settings section, rendered by `settings-screen.tsx`.
    - **Not set up:** "Set up sync" and "I already use sync on another device".
    - **Healthy:** last synced time and device count, "Sync now", user id with a copy button, "Show encryption key", "Invite someone".
    - **Expired:** "sync hasn't worked since [time]" and "Resync".
-8. ❌ **Setup and join forms** — invite code field only when required; user id and encryption key fields for joining. Labelled inputs, with errors shown beside the field and announced.
-9. ❌ **Encryption key dialog** — the key, a copy button and the warning that it can't be recovered. Closes only through an explicit "I've saved it" button, not Escape or an outside click.
+   - Delivered in `src/features/sync/components/`, above Backup & Restore. "Sync now", "Resync" and copying the user id work.
+8. ✅ **Setup and join forms** — invite code field only when required; user id and encryption key fields for joining. Labelled inputs, with errors shown beside the field and announced.
+   - Delivered as `InviteForm` and `JoinForm` in `components/sync-forms.tsx`, opened inside the section. A failure that isn't about one field shows below both. The join form also opens, user id filled in, when a sync fails with `rejoin`.
+   - `joinExistingUser` takes an `onJoined` callback, so a refused join shows in the form and a failed first sync shows as a toast.
+9. ✅ **Encryption key dialog** — the key, a copy button and the warning that it can't be recovered. Closes only through an explicit "I've saved it" button, not Escape or an outside click.
    - "Show encryption key" opens the same dialog on a synced device, reading the stored key, with an ordinary close button. This covers a tab closed before the key was saved, and adding a device later.
-10. ❌ **Invite dialog** — the code, a copy button and the date it lapses.
-11. 🟡 **Conflict dialog** — reuse `BackupConflictDialog` for sync. Its "backup" wording needs a sync version ("Use the synced position"); restore keeps the current text.
-12. ❌ **Block overlapping work** — disable Export, Import and "Delete all" during a sync, and "Sync now" during those.
+   - Delivered as `EncryptionKeyDialog`. After setup, "I've saved it" starts the first sync. The copy result shows inside the dialog, because screen readers can't reach a toast while a dialog is open.
+10. ✅ **Invite dialog** — the code, a copy button and the date it lapses. Delivered as `InviteDialog`; it and `EncryptionKeyDialog` share `CodeDialog`, which holds the copy button and its result.
+11. ✅ **Conflict dialog** — `BackupConflictDialog` is reused for sync, which passes `takeLabel` ("Use the synced position"); restore keeps "Use backup's".
+12. ✅ **Block overlapping work** — disable Export, Import and "Delete all" during a sync, and "Sync now" during those.
+    - Export, Import and "Delete all" also block each other. Setup, joining and "Resync" are blocked like "Sync now", since each leads to a sync. "Delete all" blocks the rest by being a modal dialog.
+    - `backup-store.ts` holds the export and import state, so it survives leaving Settings.
+    - With sync set up, the "Delete all" confirmation says the next sync brings the library back.
 13. ✅ **Audit fixes in `settings-screen.tsx`** — version line contrast (P1: 3.12:1 light, 3.74:1 dark, needs 4.5:1) and names for the two progress bars (P2). The version line uses `text-muted-foreground` at full opacity (8.94:1 light, 8.37:1 dark); the bars are named "Storage space used" and "Search index rebuild".
-14. ❌ **Tests** — one rendering test per state; both key dialog copy results (copied, clipboard refused) and its warning; each copy button has a distinct accessible name, since Diagnostics already has a "Copy".
+14. ✅ **Tests** — one rendering test per state; both key dialog copy results (copied, clipboard refused) and its warning; each copy button has a distinct accessible name, since Diagnostics already has a "Copy". The copy button names are checked in `settings-screen.test.tsx`; the rest sit beside the sync components.
 
 ### Done Criteria
 
-❌ Settings correctly reflects all three states and the key dialog behaves as specified.
+✅ Settings correctly reflects all three states and the key dialog behaves as specified.
 
 ---
 
@@ -104,14 +111,18 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 4 — Integration
 
-19. ❌ **Browser test against the real handlers** — `e2e/sync.spec.ts`. The Playwright dev server has no `/api`, so the test routes `/api/*` to the backend handlers over the in-process test database. `createMemoryBlobStore` returns `memory://` URLs a browser can't fetch, so the test needs `http` URLs it can route.
+19. ❌ **Browser test against the real handlers** — `e2e/sync.spec.ts`. The dev server serves `/api` from the real handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). That database is shared by every test on the server, so only the first setup needs no invite code, and ageing the device row needs a way to reach it.
     - Covers: set up, save the key, sync, reach expiry (by ageing the device row), recover.
     - One device only. The two-device test is Sprint 5 Day 1.
-20. ❌ **Live check on production** — after merge and deploy, since preview deployments have no database or storage and `vite dev` has no `/api`.
+20. ❌ **Live check on production** — after merge and deploy, since preview deployments have no database or storage and `vite dev` uses stand-ins for both.
     - Set up and sync from a real browser page. This is the first real use of the storage CORS rule, including reading `ETag`.
     - Confirm `deviceCount` appears after a sync.
     - Production has no users after the Sprint 2 check, so this creates the first, uninvited one. Use the account you intend to keep.
 21. ❌ **Accessibility and design pass** — keyboard and focus order through each form and dialog, both themes, mobile width; then re-run `/impeccable audit`.
+22. ✅ **Invite link** — the invite dialog copies a link, `/invite#invite=<code>`, or the code. The link opens Settings with the setup form filled in; setting up still takes a press.
+    - `invite-screen.tsx` moves the code out of the address. Being after the `#`, it isn't sent to the server either.
+    - On a device that already syncs, the link opens Settings and says so.
+    - On an iPhone a link opens in Safari, which doesn't share data with the installed app, so the code stays available to enter there.
 
 ### Done Criteria
 
@@ -129,7 +140,7 @@ Each has a default that applies unless you say otherwise.
 
 - **Encrypted file extension** — default `.librune`, because the file is no longer a ZIP. Needs checking in the iOS file picker.
 - **Passphrase rules** — default: any non-empty passphrase, typed twice, with no strength meter.
-- **"Delete all" while sync is set up** — the next sync brings the library back. Default: say so in the confirmation text when sync is on.
+- **"Delete all" while sync is set up** — the next sync brings the library back. The confirmation text says so when sync is on.
 
 # Deferred / Out of Scope
 

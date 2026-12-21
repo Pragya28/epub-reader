@@ -4,6 +4,7 @@ import { LibraryScreen } from "./screens/library/library-screen";
 import { LibraryAuthorScreen } from "./screens/library/library-author-screen";
 import { LibrarySeriesScreen } from "./screens/library/library-series-screen";
 import { LibraryCollectionScreen } from "./screens/library/library-collection-screen";
+import { InviteScreen } from "./screens/invite-screen";
 import { ReaderErrorBoundary } from "./screens/reader/reader-error-boundary";
 import { ROUTES } from "@/utils/routes";
 import { lazyWithReload } from "@/utils/lazy-with-reload";
@@ -56,6 +57,7 @@ export const Router: FC = () => {
         />
         <Route path={ROUTES.SEARCH} element={<SearchScreen />} />
         <Route path={ROUTES.SETTINGS} element={<SettingsScreen />} />
+        <Route path={ROUTES.INVITE} element={<InviteScreen />} />
         <Route path="*" element={<Navigate to={ROUTES.LIBRARY} replace />} />
       </Routes>
     </Suspense>

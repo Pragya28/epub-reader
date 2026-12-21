@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback } from "react";
 import { notify } from "@/components/toast/toast";
 import { BackupFormatError } from "@/services/backup/backup-types";
 import type { BackupData } from "@/services/backup/backup-types";
@@ -12,8 +12,8 @@ import {
   readBackup,
   type ApplyBackupSummary,
   type ConflictResolution,
-  type ProgressConflict,
 } from "../actions/import-backup";
+import { backupStore } from "../store/backup-store";
 
 const logger = rootLogger.child("use-backup");
 
@@ -29,14 +29,14 @@ function summarize(s: ApplyBackupSummary): string {
   return `Backup restored — ${parts.join(", ")}`;
 }
 
+// The backup being imported, while its conflicts wait for an answer.
+let pending: BackupData | null = null;
+
 export function useBackup() {
-  const [exporting, setExporting] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [conflicts, setConflicts] = useState<ProgressConflict[] | null>(null);
-  const pending = useRef<BackupData | null>(null);
+  const { exporting, importing, conflicts } = backupStore();
 
   const exportNow = useCallback(async () => {
-    setExporting(true);
+    backupStore.setState({ exporting: true });
     try {
       downloadBlob(await exportLibrary(), backupFilename());
       notify.success("Backup saved");
@@ -44,7 +44,7 @@ export function useBackup() {
       logger.error("export failed", error);
       notify.error("Couldn't create the backup. Try again.");
     } finally {
-      setExporting(false);
+      backupStore.setState({ exporting: false });
     }
   }, []);
 
@@ -58,7 +58,7 @@ export function useBackup() {
         logger.error("applyBackup failed", error);
         notify.error("Something went wrong restoring the backup.");
       } finally {
-        setImporting(false);
+        backupStore.setState({ importing: false });
       }
     },
     [],
@@ -66,12 +66,12 @@ export function useBackup() {
 
   const importFile = useCallback(
     async (file: File) => {
-      setImporting(true);
+      backupStore.setState({ importing: true });
       try {
         const { data, conflicts: found } = await readBackup(file);
         if (found.length > 0) {
-          pending.current = data;
-          setConflicts(found);
+          pending = data;
+          backupStore.setState({ conflicts: found });
           return; // wait for resolveConflicts / cancelImport
         }
         await finish(data, new Map());
@@ -82,7 +82,7 @@ export function useBackup() {
           logger.error("import failed", error);
           notify.error("Couldn't read that backup file.");
         }
-        setImporting(false);
+        backupStore.setState({ importing: false });
       }
     },
     [finish],
@@ -90,11 +90,11 @@ export function useBackup() {
 
   const resolveConflicts = useCallback(
     async (resolutions: Map<string, ConflictResolution>) => {
-      const data = pending.current;
-      pending.current = null;
-      setConflicts(null);
+      const data = pending;
+      pending = null;
+      backupStore.setState({ conflicts: null });
       if (!data) {
-        setImporting(false);
+        backupStore.setState({ importing: false });
         return;
       }
       await finish(data, resolutions);
@@ -103,9 +103,8 @@ export function useBackup() {
   );
 
   const cancelImport = useCallback(() => {
-    pending.current = null;
-    setConflicts(null);
-    setImporting(false);
+    pending = null;
+    backupStore.setState({ conflicts: null, importing: false });
   }, []);
 
   return {

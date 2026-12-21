@@ -7,4 +7,5 @@ export const ROUTES = {
   READER: "/reader/:bookId",
   SEARCH: "/search",
   SETTINGS: "/settings",
+  INVITE: "/invite",
 };

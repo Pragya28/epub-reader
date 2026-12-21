@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { backupStore } from "../../store/backup-store";
 import { useBackup } from "../use-backup";
 
 const exportLibrary = vi.hoisted(() => vi.fn());
@@ -25,6 +26,7 @@ function fakeFile() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  backupStore.setState(backupStore.getInitialState());
 });
 
 describe("useBackup", () => {
@@ -90,6 +92,36 @@ describe("useBackup", () => {
       new Map([["l1", "take-backup"]]),
     );
     await waitFor(() => expect(result.current.conflicts).toBeNull());
+  });
+
+  it("keeps an import going, conflicts included, when Settings is left", async () => {
+    let finishReading!: (value: unknown) => void;
+    readBackup.mockReturnValue(new Promise((r) => (finishReading = r)));
+    applyBackup.mockResolvedValue({
+      restored: 0,
+      skipped: 0,
+      conflictsResolved: 1,
+      failed: 0,
+    });
+    const first = renderHook(() => useBackup());
+    let importing!: Promise<void>;
+    act(() => {
+      importing = first.result.current.importFile(fakeFile());
+    });
+    first.unmount();
+
+    const second = renderHook(() => useBackup());
+    expect(second.result.current.importing).toBe(true);
+
+    await act(async () => {
+      finishReading({ data: { manifest: {} }, conflicts: [{ localId: "l1" }] });
+      await importing;
+    });
+    expect(second.result.current.conflicts).toHaveLength(1);
+
+    await act(() => second.result.current.resolveConflicts(new Map()));
+    expect(applyBackup).toHaveBeenCalledOnce();
+    expect(second.result.current.importing).toBe(false);
   });
 
   it("shows the format-error message verbatim", async () => {
