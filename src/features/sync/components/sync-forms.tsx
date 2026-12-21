@@ -1,54 +1,21 @@
 import {
   useId,
   useState,
-  type ComponentProps,
   type FC,
   type FormEvent,
   type ReactNode,
 } from "react";
 import { SpinnerIcon } from "@phosphor-icons/react";
 
+import { ErrorText, FormField } from "@/components/form-field/form-field";
 import { notify } from "@/components/toast/toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { KeyCodeError } from "@/services/backup/encryption-key-code";
 
 import { joinExistingUser, setUpNewUser } from "../actions/join-sync";
 import { useSyncBlocked } from "../hooks/use-sync-blocked";
 import { syncStore } from "../store/sync-store";
 import { failureMessage } from "../utils/failure-message";
-
-const ErrorText: FC<{ id?: string; children: string }> = ({ id, children }) => (
-  <p id={id} role="alert" className="text-ui-sm text-destructive">
-    {children}
-  </p>
-);
-
-const Field: FC<
-  ComponentProps<typeof Input> & { label: string; error?: string | null }
-> = ({ label, error, ...props }) => {
-  const id = useId();
-  const errorId = `${id}-error`;
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-ui-sm font-semibold text-foreground">
-        {label}
-      </label>
-      <Input
-        id={id}
-        required
-        autoComplete="off"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        {...props}
-      />
-      {error && <ErrorText id={errorId}>{error}</ErrorText>}
-    </div>
-  );
-};
 
 const SyncForm: FC<{
   title: string;
@@ -139,7 +106,7 @@ export const InviteForm: FC<{
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <Field
+      <FormField
         label="Invite code"
         name="inviteCode"
         defaultValue={inviteCode}
@@ -192,13 +159,13 @@ export const JoinForm: FC<{
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <Field
+      <FormField
         label="User ID"
         name="userId"
         defaultValue={userId ?? ""}
         autoFocus={!userId}
       />
-      <Field
+      <FormField
         label="Encryption key"
         name="keyCode"
         error={error?.onKey ? error.text : null}

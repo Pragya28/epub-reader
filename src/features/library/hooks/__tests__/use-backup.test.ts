@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { backupStore } from "../../store/backup-store";
 import { useBackup } from "../use-backup";
+import { decryptWithPassphrase } from "@/services/backup/passphrase-encryption";
 
 const exportLibrary = vi.hoisted(() => vi.fn());
 const readBackup = vi.hoisted(() => vi.fn());
@@ -36,8 +37,36 @@ describe("useBackup", () => {
 
     await act(() => result.current.exportNow());
 
-    expect(downloadBlob).toHaveBeenCalledOnce();
+    expect(downloadBlob).toHaveBeenCalledExactlyOnceWith(
+      await exportLibrary.mock.results[0].value,
+      expect.stringMatching(/\.zip$/),
+    );
     expect(notify.success).toHaveBeenCalledWith("Backup saved");
+  });
+
+  it("encrypts the export when given a passphrase", async () => {
+    exportLibrary.mockResolvedValue(new Blob(["zip"]));
+    const { result } = renderHook(() => useBackup());
+
+    const saved = await act(() => result.current.exportNow("correct horse"));
+
+    expect(saved).toBe(true);
+    const [blob, filename] = downloadBlob.mock.calls[0] as [Blob, string];
+    expect(filename).toMatch(/\.librune$/);
+    const plain = await decryptWithPassphrase(
+      new Uint8Array(await blob.arrayBuffer()),
+      "correct horse",
+    );
+    expect(new TextDecoder().decode(plain)).toBe("zip");
+  });
+
+  it("reports a failed export", async () => {
+    exportLibrary.mockRejectedValue(new Error("no space"));
+    const { result } = renderHook(() => useBackup());
+
+    expect(await act(() => result.current.exportNow("x"))).toBe(false);
+    expect(downloadBlob).not.toHaveBeenCalled();
+    expect(notify.error).toHaveBeenCalledOnce();
   });
 
   it("imports with no conflicts in one step", async () => {

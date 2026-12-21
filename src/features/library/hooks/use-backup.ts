@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { notify } from "@/components/toast/toast";
 import { BackupFormatError } from "@/services/backup/backup-types";
 import type { BackupData } from "@/services/backup/backup-types";
+import { encryptWithPassphrase } from "@/services/backup/passphrase-encryption";
 import { downloadBlob } from "@/utils/download-blob";
 import { timestampedFilename } from "@/utils/timestamped-filename";
 import { logger as rootLogger } from "@/shared/logger/logger";
@@ -17,8 +18,11 @@ import { backupStore } from "../store/backup-store";
 
 const logger = rootLogger.child("use-backup");
 
-function backupFilename(): string {
-  return timestampedFilename("librune-backup", "zip");
+async function encryptBackup(backup: Blob, passphrase: string): Promise<Blob> {
+  const bytes = new Uint8Array(await backup.arrayBuffer());
+  return new Blob([await encryptWithPassphrase(bytes, passphrase)], {
+    type: "application/octet-stream",
+  });
 }
 
 function summarize(s: ApplyBackupSummary): string {
@@ -35,14 +39,20 @@ let pending: BackupData | null = null;
 export function useBackup() {
   const { exporting, importing, conflicts } = backupStore();
 
-  const exportNow = useCallback(async () => {
+  const exportNow = useCallback(async (passphrase?: string) => {
     backupStore.setState({ exporting: true });
     try {
-      downloadBlob(await exportLibrary(), backupFilename());
+      const backup = await exportLibrary();
+      downloadBlob(
+        passphrase ? await encryptBackup(backup, passphrase) : backup,
+        timestampedFilename("librune-backup", passphrase ? "librune" : "zip"),
+      );
       notify.success("Backup saved");
+      return true;
     } catch (error) {
       logger.error("export failed", error);
       notify.error("Couldn't create the backup. Try again.");
+      return false;
     } finally {
       backupStore.setState({ exporting: false });
     }

@@ -99,7 +99,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 15. ✅ **Passphrase encryption** — in `services/backup/`, wrapping the existing `encryptArchive`/`decryptArchive`. Delivered as `encryptWithPassphrase`, `decryptWithPassphrase` and `isPassphraseEncrypted` in `passphrase-encryption.ts`.
     - Derive the key with the browser's built-in PBKDF2-SHA-256 and a random salt per file. No new package.
     - File layout: a Librune marker, format version, salt, then the existing envelope. The marker is how import tells an encrypted backup from a plain ZIP or an unrelated file. The sync archive format is unchanged.
-16. ❌ **Export option** — an "Encrypt with a passphrase" checkbox on the Export row, with passphrase and confirm fields and a warning that a forgotten passphrase can't be recovered. Off by default; unencrypted export is unchanged.
+16. ✅ **Export option** — an "Encrypt with a passphrase" checkbox on the Export row, with a suggested passphrase the user can copy or replace, a confirm field, and a warning that a forgotten passphrase can't be recovered. Off by default; unencrypted export is unchanged. Delivered as `ExportForm` in `features/library/components/`; encrypted files are named `.librune`.
 17. ❌ **Import prompt** — a marked file opens a passphrase prompt, then follows the normal restore, conflicts included. A wrong passphrase shows its own message and keeps the prompt open. The file picker accepts the encrypted extension.
 18. ❌ **Tests** — encrypted round trip restores the library; a wrong passphrase is distinct from "not a Librune backup"; plain backups still import; truncated and unrelated files still give the existing error.
 
@@ -139,7 +139,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 Each has a default that applies unless you say otherwise.
 
 - **Encrypted file extension** — default `.librune`, because the file is no longer a ZIP. Needs checking in the iOS file picker.
-- **Passphrase rules** — default: any non-empty passphrase, typed twice, with no strength meter.
+- **Passphrase rules** — any non-empty passphrase, with one suggested and no strength meter.
 - **"Delete all" while sync is set up** — the next sync brings the library back. The confirmation text says so when sync is on.
 
 # Deferred / Out of Scope

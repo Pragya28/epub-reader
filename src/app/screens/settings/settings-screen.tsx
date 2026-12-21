@@ -47,6 +47,7 @@ import { useBackup } from "@/features/library/hooks/use-backup";
 import { resetLibrary } from "@/features/library/actions/reset-library";
 import { reconcileOrphanedRows } from "@/services/storage/reconcile";
 import { BackupConflictDialog } from "@/features/library/components/backup-conflict-dialog";
+import { ExportForm } from "@/features/library/components/export-form";
 import { ConfirmDeleteDialog } from "@/features/library/components/confirm-delete-dialog";
 import { syncStore } from "@/features/sync/store/sync-store";
 import { SyncSection } from "@/features/sync/components/sync-section";
@@ -533,34 +534,11 @@ export const SettingsScreen: FC = () => {
             </SectionHeader>
 
             <div className="flex flex-col divide-y divide-border rounded-sm border border-border bg-card">
-              <div className="flex items-center justify-between gap-4 px-4 py-3">
-                <div className="flex flex-col">
-                  <span className="text-ui font-semibold text-foreground">
-                    Save a backup
-                  </span>
-                  <span className="text-ui-sm text-muted-foreground">
-                    Download your books, reading progress, and collections as
-                    one file.
-                  </span>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0"
-                  disabled={libraryBusy}
-                  onClick={() => void exportNow()}
-                >
-                  {exporting ? (
-                    <SpinnerIcon
-                      weight="light"
-                      className="size-4 animate-spin"
-                    />
-                  ) : (
-                    <DownloadSimpleIcon weight="light" className="size-4" />
-                  )}
-                  Export
-                </Button>
-              </div>
+              <ExportForm
+                exporting={exporting}
+                disabled={libraryBusy}
+                onExport={exportNow}
+              />
 
               <div className="flex items-center justify-between gap-4 px-4 py-3">
                 <div className="flex flex-col">
