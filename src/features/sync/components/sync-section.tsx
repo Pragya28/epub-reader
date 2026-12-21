@@ -250,6 +250,7 @@ export const SyncSection: FC = () => {
       {conflicts && (
         <BackupConflictDialog
           conflicts={conflicts}
+          takeLabel="Use the synced position"
           onApply={answerConflicts}
           onCancel={() => answerConflicts(null)}
         />

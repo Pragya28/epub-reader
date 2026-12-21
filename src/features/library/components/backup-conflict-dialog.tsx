@@ -16,17 +16,21 @@ import type {
 
 interface Props {
   conflicts: ProgressConflict[];
+  /** Names the other copy's position; sync isn't restoring a backup. */
+  takeLabel?: string;
   onApply: (resolutions: Map<string, ConflictResolution>) => void;
   onCancel: () => void;
 }
 
 /**
- * Shown when a backup being imported has books already in the library at a
- * different chapter. One row per book, defaulting to "keep this device's".
- * Nothing is written until Apply — Cancel aborts the whole import.
+ * Shown when a backup being imported, or a synced copy, has books already in
+ * the library at a different chapter. One row per book, defaulting to "keep
+ * this device's".
+ * Nothing is written until Apply — Cancel aborts the whole import or sync.
  */
 export const BackupConflictDialog: FC<Props> = ({
   conflicts,
+  takeLabel = "Use backup's",
   onApply,
   onCancel,
 }) => {
@@ -68,8 +72,7 @@ export const BackupConflictDialog: FC<Props> = ({
                 </label>
                 <label className="flex items-center gap-2 text-ui-sm">
                   <RadioGroupItem value="take-backup" />
-                  Use backup&apos;s — chapter {c.backupChapter + 1} of{" "}
-                  {c.backupTotal}
+                  {takeLabel} — chapter {c.backupChapter + 1} of {c.backupTotal}
                 </label>
               </RadioGroup>
             </div>

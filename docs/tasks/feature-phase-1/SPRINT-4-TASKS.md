@@ -72,7 +72,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - **Not set up:** "Set up sync" and "I already use sync on another device".
    - **Healthy:** last synced time and device count, "Sync now", user id with a copy button, "Show encryption key", "Invite someone".
    - **Expired:** "sync hasn't worked since [time]" and "Resync".
-   - Delivered in `src/features/sync/components/`, above Backup & Restore. "Sync now", "Resync" and copying the user id work. Conflicts already open `BackupConflictDialog`, since a sync waits for that answer; task 11 changes its wording.
+   - Delivered in `src/features/sync/components/`, above Backup & Restore. "Sync now", "Resync" and copying the user id work.
 8. ✅ **Setup and join forms** — invite code field only when required; user id and encryption key fields for joining. Labelled inputs, with errors shown beside the field and announced.
    - Delivered as `InviteForm` and `JoinForm` in `components/sync-forms.tsx`, opened inside the section. A failure that isn't about one field shows below both. The join form also opens, user id filled in, when a sync fails with `rejoin`.
    - `joinExistingUser` takes an `onJoined` callback, so a refused join shows in the form and a failed first sync shows as a toast.
@@ -80,7 +80,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - "Show encryption key" opens the same dialog on a synced device, reading the stored key, with an ordinary close button. This covers a tab closed before the key was saved, and adding a device later.
    - Delivered as `EncryptionKeyDialog`. After setup, "I've saved it" starts the first sync. The copy result shows inside the dialog, because screen readers can't reach a toast while a dialog is open.
 10. ✅ **Invite dialog** — the code, a copy button and the date it lapses. Delivered as `InviteDialog`; it and `EncryptionKeyDialog` share `CodeDialog`, which holds the copy button and its result.
-11. 🟡 **Conflict dialog** — reuse `BackupConflictDialog` for sync. Its "backup" wording needs a sync version ("Use the synced position"); restore keeps the current text.
+11. ✅ **Conflict dialog** — `BackupConflictDialog` is reused for sync, which passes `takeLabel` ("Use the synced position"); restore keeps "Use backup's".
 12. ❌ **Block overlapping work** — disable Export, Import and "Delete all" during a sync, and "Sync now" during those.
 13. ✅ **Audit fixes in `settings-screen.tsx`** — version line contrast (P1: 3.12:1 light, 3.74:1 dark, needs 4.5:1) and names for the two progress bars (P2). The version line uses `text-muted-foreground` at full opacity (8.94:1 light, 8.37:1 dark); the bars are named "Storage space used" and "Search index rebuild".
 14. ❌ **Tests** — one rendering test per state; both key dialog copy results (copied, clipboard refused) and its warning; each copy button has a distinct accessible name, since Diagnostics already has a "Copy".

@@ -197,6 +197,13 @@ describe("SyncSection", () => {
     });
     render(<SyncSection />);
 
+    expect(
+      screen.getByRole("radio", {
+        name: "Use the synced position — chapter 5 of 10",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/backup/i)).toBeNull();
+
     await userEvent.click(button("Cancel"));
     expect(answerConflicts).toHaveBeenCalledWith(null);
   });
