@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { cn } from "@/utils/cn";
-import type { AppTheme } from "../types/preferences.types";
+import type { AppTheme } from "@/types/preferences.types";
 
 interface ThemeSelectorProps {
   value: AppTheme;

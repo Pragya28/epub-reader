@@ -36,7 +36,7 @@
     "../src/services/sync/*.ts",
     "../src/services/backup/backup-types.ts",
     "../src/services/storage/storage-types.ts",
-    "../src/features/preferences/types/preferences.types.ts",
+    "../src/types/preferences.types.ts",
     "../src/utils/create-id.ts"
   ]
 }

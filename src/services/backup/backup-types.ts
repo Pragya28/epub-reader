@@ -1,7 +1,4 @@
-import type {
-  AppTheme,
-  ReaderFontId,
-} from "@/features/preferences/types/preferences.types";
+import type { AppTheme, ReaderFontId } from "@/types/preferences.types";
 import type {
   Grouping,
   GroupingMember,

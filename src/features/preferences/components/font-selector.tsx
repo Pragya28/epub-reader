@@ -6,7 +6,7 @@ import {
   RadioGroupRowIndicator,
 } from "@/components/ui/radio-group";
 import { READER_FONTS } from "../constants/reader-fonts";
-import type { ReaderFontId } from "../types/preferences.types";
+import type { ReaderFontId } from "@/types/preferences.types";
 
 interface FontSelectorProps {
   value: ReaderFontId;

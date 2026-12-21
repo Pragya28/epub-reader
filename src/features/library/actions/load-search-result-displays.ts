@@ -6,7 +6,7 @@ import {
   getBookCoverUrl,
   getBookWithFile,
 } from "@/services/storage/book-repository";
-import { flattenToc } from "@/features/reader/utils/flatten-toc";
+import { flattenToc } from "@/services/epub/flatten-toc";
 import type { ChapterMatch } from "@/services/search/search-content";
 
 export interface ContentMatchDisplay extends ChapterMatch {
