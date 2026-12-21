@@ -66,7 +66,7 @@ flowchart TD
   Setup --> Invite{"Does the server<br/>want an invite?"}
   Invite -->|Yes| Ask["Ask for the invite code"]
   Ask --> Setup
-  Invite -->|No| Key["Show the key once<br/>(planned)"]
+  Invite -->|No| Key["Show the key to save<br/>(planned)"]
 
   Start -->|Yes| Join["joinExistingUser<br/>user id and key"]
   Join --> Right{"Are both right?"}

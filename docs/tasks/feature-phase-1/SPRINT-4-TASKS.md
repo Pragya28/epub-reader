@@ -1,6 +1,6 @@
 # Feature Phase 1 · Sprint 4 — Task List (Gap Analysis vs Codebase)
 
-Generated 2026-12-14 by comparing `central-docs/09 - Feature Phase 1 - Sync & Cross-Device/06 - Implementation/Sprint - 4 Sync Feature & Settings UI.md` (plus `03 - Auth & Security.md`, `04 - Client UX & Flow.md`, `07 - Decisions.md`) against the current codebase, with findings from `docs/AUDIT_REPORT.md`.
+Generated 2026-12-14 by comparing `central-docs/09 - Feature Phase 1 - Sync & Cross-Device/06 - Implementation/Sprint - 04 Sync Feature & Settings UI.md` (plus `03 - Auth & Security.md`, `04 - Client UX & Flow.md`, `07 - Decisions.md`) against the current codebase, with findings from `docs/AUDIT_REPORT.md`.
 
 Legend: ✅ done · 🟡 partial · ❌ missing
 
@@ -43,7 +43,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
    - Call `loadLibrary()` after any merge, including one that ends in `PartialMergeError` or a failed push, because books may already have been added.
    - Delivered as `syncNow`, `resync` and `answerConflicts` in `actions/run-sync.ts`. The action waits for `answerConflicts(choices)`; `answerConflicts(null)` cancels.
 4. ✅ **Invite action** — returns the code and expiry from `invites()`. The code is not stored. Delivered as `createInvite` in `actions/create-invite.ts`. `runExclusive` marks the device expired for every action, not only a sync.
-5. ❌ **Failure messages** — one message for each case:
+5. ✅ **Failure messages** — one message for each case. Delivered as `failureMessage(error)` in `src/features/sync/utils/`; it returns `null` for `expired`.
 
 | Case                               | What the user is told                                               |
 | ---------------------------------- | ------------------------------------------------------------------- |
@@ -70,10 +70,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 7. ❌ **`sync-section.tsx`** — its own Settings section, rendered by `settings-screen.tsx`.
    - **Not set up:** "Set up sync" and "I already use sync on another device".
-   - **Healthy:** last synced time and device count, "Sync now", user id with a copy button, "Invite someone".
+   - **Healthy:** last synced time and device count, "Sync now", user id with a copy button, "Show encryption key", "Invite someone".
    - **Expired:** "sync hasn't worked since [time]" and "Resync".
 8. ❌ **Setup and join forms** — invite code field only when required; user id and encryption key fields for joining. Labelled inputs, with errors shown beside the field and announced.
 9. ❌ **Encryption key dialog** — the key, a copy button and the warning that it can't be recovered. Closes only through an explicit "I've saved it" button, not Escape or an outside click.
+   - "Show encryption key" opens the same dialog on a synced device, reading the stored key, with an ordinary close button. This covers a tab closed before the key was saved, and adding a device later.
 10. ❌ **Invite dialog** — the code, a copy button and the date it lapses.
 11. 🟡 **Conflict dialog** — reuse `BackupConflictDialog` for sync. Its "backup" wording needs a sync version ("Use the synced position"); restore keeps the current text.
 12. ❌ **Block overlapping work** — disable Export, Import and "Delete all" during a sync, and "Sync now" during those.
@@ -82,7 +83,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ### Done Criteria
 
-❌ Settings correctly reflects all three states and the one-time key dialog behaves as specified.
+❌ Settings correctly reflects all three states and the key dialog behaves as specified.
 
 ---
 
@@ -126,7 +127,6 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 Each has a default that applies unless you say otherwise.
 
-- **Closing the tab before saving the key** — the key is stored on the device but shown only once, so it could never be viewed again. Default: follow the spec and accept this. Alternative: show the dialog again until "I've saved it" is pressed.
 - **Encrypted file extension** — default `.librune`, because the file is no longer a ZIP. Needs checking in the iOS file picker.
 - **Passphrase rules** — default: any non-empty passphrase, typed twice, with no strength meter.
 - **"Delete all" while sync is set up** — the next sync brings the library back. Default: say so in the confirmation text when sync is on.
@@ -136,6 +136,7 @@ Each has a default that applies unless you say otherwise.
 - **Two-device browser test and full failure-path verification** — Sprint 5 Days 1–2.
 - **Documentation updates** — Sprint 5 Day 3. Includes `.agents/context/PRODUCT.md`, which still says there is no backend and nothing is ever uploaded.
 - **Turning sync off, or removing a device, from the app** — not in the phase's UX spec.
+- **Regenerating the encryption key** — for a leaked key. Needs a server endpoint to replace the registration proof, and a way to remove devices, to be useful.
 - **Lost `setup` response** — leaves a user no device holds. If it happens to the first user, setup then asks for an invite nobody can create, and the database needs a manual fix.
 - **Books deleted on one device return on the next sync** — the merge only adds.
 - **Preview deployment variables and CORS origins** — the live check uses production.
