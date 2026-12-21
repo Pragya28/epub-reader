@@ -34,6 +34,7 @@ jobs:
         with:
           version: 11.1.2
       - run: pnpm install --frozen-lockfile
+      - run: pnpm check:circular
       - run: pnpm test:run
 
   playwright:
