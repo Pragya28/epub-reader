@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { CopyIcon } from "@phosphor-icons/react";
+import { CopyIcon, LinkIcon } from "@phosphor-icons/react";
 
 import {
   AlertDialog,
@@ -17,6 +17,8 @@ interface CodeDialogProps {
   code: string;
   // What the code is, as in "Copy key".
   noun: string;
+  // Offered above the code's own copy button.
+  link?: { url: string; noun: string };
   closeLabel?: string;
   // Only the button closes the dialog, not Escape.
   buttonOnly?: boolean;
@@ -29,6 +31,7 @@ export const CodeDialog: FC<CodeDialogProps> = ({
   description,
   code,
   noun,
+  link,
   closeLabel = "Close",
   buttonOnly = false,
   onClose,
@@ -37,13 +40,14 @@ export const CodeDialog: FC<CodeDialogProps> = ({
   // a dialog is open.
   const [copyResult, setCopyResult] = useState("");
 
-  const copy = async () => {
+  const copy = async (text: string, copied: string) => {
     try {
-      await navigator.clipboard.writeText(code);
-      setCopyResult(`Copied the ${noun}.`);
+      await navigator.clipboard.writeText(text);
+      setCopyResult(`Copied the ${copied}.`);
     } catch {
+      // Only the code is on screen to select.
       setCopyResult(
-        `Couldn't copy the ${noun}. Select it and copy it yourself.`,
+        `Couldn't copy the ${copied}. Select the ${noun} and copy it yourself.`,
       );
     }
   };
@@ -63,7 +67,16 @@ export const CodeDialog: FC<CodeDialogProps> = ({
           <code className="rounded-sm border border-border bg-card px-3 py-2 font-mono text-ui-sm wrap-anywhere text-foreground select-all">
             {code}
           </code>
-          <Button variant="outline" onClick={() => void copy()}>
+          {link && (
+            <Button
+              variant="outline"
+              onClick={() => void copy(link.url, link.noun)}
+            >
+              <LinkIcon weight="light" className="size-4" />
+              Copy {link.noun}
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => void copy(code, noun)}>
             <CopyIcon weight="light" className="size-4" />
             Copy {noun}
           </Button>

@@ -1,5 +1,5 @@
 import { useRef, useState, type FC, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   CaretLeftIcon,
   SunIcon,
@@ -99,6 +99,9 @@ export const SettingsScreen: FC = () => {
     resolveConflicts,
     cancelImport,
   } = useBackup();
+  // Set by an invite link, see invite-screen.tsx.
+  const inviteCode = (useLocation().state as { inviteCode?: string } | null)
+    ?.inviteCode;
   const { status: syncStatus, inProgress: syncing } = syncStore();
   // Each of these reads or rewrites the whole library, so one runs at a time.
   const libraryBusy = exporting || importing || syncing;
@@ -514,7 +517,7 @@ export const SettingsScreen: FC = () => {
             >
               Sync
             </SectionHeader>
-            <SyncSection />
+            <SyncSection inviteCode={inviteCode} />
           </section>
 
           <section className="flex flex-col gap-3">

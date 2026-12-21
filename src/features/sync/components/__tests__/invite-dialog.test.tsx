@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 
 import { InviteDialog } from "../invite-dialog";
 
-it("shows the code and when it lapses, copies it, and closes", async () => {
+it("shows the code and when it lapses, copies code or link, and closes", async () => {
   const user = userEvent.setup();
   const onClose = vi.fn();
   const expiresAt = "2026-12-28T10:00:00.000Z";
@@ -24,6 +24,14 @@ it("shows the code and when it lapses, copies it, and closes", async () => {
   expect(await navigator.clipboard.readText()).toBe("WXYZ-1234");
   expect(screen.getByRole("status")).toHaveTextContent(
     "Copied the invite code.",
+  );
+
+  await user.click(screen.getByRole("button", { name: "Copy invite link" }));
+  expect(await navigator.clipboard.readText()).toBe(
+    `${window.location.origin}/invite#invite=WXYZ-1234`,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Copied the invite link.",
   );
 
   await user.click(screen.getByRole("button", { name: "Close" }));

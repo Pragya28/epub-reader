@@ -112,11 +112,12 @@ const SyncForm: FC<{
   );
 };
 
-// Shown once the server has asked for an invite code.
+// Shown once the server has asked for an invite code, or by an invite link.
 export const InviteForm: FC<{
+  inviteCode?: string;
   onSetUp: (keyCode: string) => void;
   onCancel: () => void;
-}> = ({ onSetUp, onCancel }) => {
+}> = ({ inviteCode, onSetUp, onCancel }) => {
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (values: FormData) => {
@@ -138,7 +139,13 @@ export const InviteForm: FC<{
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <Field label="Invite code" name="inviteCode" error={error} autoFocus />
+      <Field
+        label="Invite code"
+        name="inviteCode"
+        defaultValue={inviteCode}
+        error={error}
+        autoFocus
+      />
     </SyncForm>
   );
 };

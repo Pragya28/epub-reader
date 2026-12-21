@@ -62,11 +62,14 @@ async function copyUserId(userId: string) {
   }
 }
 
-export const SyncSection: FC = () => {
+// `inviteCode` comes from an invite link, and opens the setup form filled in.
+export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
   const { status, userId, lastSyncedAt, deviceCount, inProgress, conflicts } =
     syncStore();
   const blocked = useSyncBlocked();
-  const [form, setForm] = useState<"invite" | "join" | null>(null);
+  const [form, setForm] = useState<"invite" | "join" | null>(
+    inviteCode ? "invite" : null,
+  );
   const [shownKey, setShownKey] = useState<{
     keyCode: string;
     mustSave: boolean;
@@ -130,7 +133,11 @@ export const SyncSection: FC = () => {
         {form === "join" ? (
           <JoinForm userId={userId} onJoined={closeForm} onCancel={closeForm} />
         ) : (
-          <InviteForm onSetUp={showNewKey} onCancel={closeForm} />
+          <InviteForm
+            inviteCode={inviteCode}
+            onSetUp={showNewKey}
+            onCancel={closeForm}
+          />
         )}
       </div>
     );
