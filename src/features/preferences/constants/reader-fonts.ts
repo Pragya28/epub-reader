@@ -1,4 +1,4 @@
-import type { ReaderFontId } from "../types/preferences.types";
+import type { ReaderFontId } from "@/types/preferences.types";
 
 export interface ReaderFontOption {
   id: ReaderFontId;

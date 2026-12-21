@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { flattenToc } from "../flatten-toc";
-import type { TocItem } from "@/services/epub/epub-types";
+import type { TocItem } from "../epub-types";
 
 function makeItem(
   label: string,

@@ -9,7 +9,7 @@ import type { BookWithProgress } from "@/features/library/types/library.types";
 import type { TocItem } from "@/services/epub/epub-types";
 import { loadReaderBook } from "../actions/load-reader-book";
 import { jumpToTocItem } from "../actions/jump-to-toc-item";
-import { flattenToc } from "../utils/flatten-toc";
+import { flattenToc } from "@/services/epub/flatten-toc";
 import { readerStore } from "../store/reader-store";
 import {
   TAB_ID,

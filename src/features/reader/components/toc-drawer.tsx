@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { TocItem } from "@/services/epub/epub-types";
-import { flattenToc } from "../utils/flatten-toc";
+import { flattenToc } from "@/services/epub/flatten-toc";
 import { ListBulletsIcon } from "@phosphor-icons/react";
 import { memo, useMemo, useState } from "react";
 
