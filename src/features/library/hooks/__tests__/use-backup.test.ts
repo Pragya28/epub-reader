@@ -2,7 +2,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { backupStore } from "../../store/backup-store";
 import { useBackup } from "../use-backup";
-import { decryptWithPassphrase } from "@/services/backup/passphrase-encryption";
+import {
+  decryptWithPassphrase,
+  encryptWithPassphrase,
+} from "@/services/backup/passphrase-encryption";
 
 const exportLibrary = vi.hoisted(() => vi.fn());
 const readBackup = vi.hoisted(() => vi.fn());
@@ -24,6 +27,16 @@ vi.mock("@/components/toast/toast", () => ({ notify }));
 function fakeFile() {
   return new File(["zip"], "b.zip", { type: "application/zip" });
 }
+
+async function encryptedFile(end?: number) {
+  const bytes = await encryptWithPassphrase(
+    new TextEncoder().encode("zip"),
+    "correct horse",
+  );
+  return new File([bytes.slice(0, end)], "b.librune");
+}
+
+const RESTORED = { restored: 1, skipped: 0, conflictsResolved: 0, failed: 0 };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -166,5 +179,92 @@ describe("useBackup", () => {
     expect(notify.error).toHaveBeenCalledWith(
       "This file isn't a Librune backup.",
     );
+  });
+
+  it("asks for the passphrase, then restores the decrypted backup", async () => {
+    readBackup.mockResolvedValue({ data: { manifest: {} }, conflicts: [] });
+    applyBackup.mockResolvedValue(RESTORED);
+    const { result } = renderHook(() => useBackup());
+
+    await act(async () => result.current.importFile(await encryptedFile()));
+    expect(result.current.needsPassphrase).toBe(true);
+    expect(result.current.importing).toBe(true);
+    expect(readBackup).not.toHaveBeenCalled();
+
+    const unlocked = await act(() => result.current.unlock("correct horse"));
+
+    expect(unlocked).toBe(true);
+    const [plain] = readBackup.mock.calls[0] as [Blob];
+    expect(await plain.text()).toBe("zip");
+    expect(applyBackup).toHaveBeenCalledOnce();
+    expect(result.current.needsPassphrase).toBe(false);
+    expect(result.current.importing).toBe(false);
+  });
+
+  it("keeps asking after a wrong passphrase", async () => {
+    readBackup.mockResolvedValue({ data: { manifest: {} }, conflicts: [] });
+    applyBackup.mockResolvedValue(RESTORED);
+    const { result } = renderHook(() => useBackup());
+    await act(async () => result.current.importFile(await encryptedFile()));
+
+    expect(await act(() => result.current.unlock("wrong"))).toBe(false);
+    expect(result.current.needsPassphrase).toBe(true);
+    expect(readBackup).not.toHaveBeenCalled();
+    expect(notify.error).not.toHaveBeenCalled();
+
+    expect(await act(() => result.current.unlock("correct horse"))).toBe(true);
+    expect(applyBackup).toHaveBeenCalledOnce();
+  });
+
+  it("shows conflicts from an encrypted backup", async () => {
+    readBackup.mockResolvedValue({
+      data: { manifest: {} },
+      conflicts: [{ localId: "l1" }],
+    });
+    const { result } = renderHook(() => useBackup());
+    await act(async () => result.current.importFile(await encryptedFile()));
+    await act(() => result.current.unlock("correct horse"));
+
+    expect(result.current.conflicts).toHaveLength(1);
+    expect(result.current.needsPassphrase).toBe(false);
+    expect(applyBackup).not.toHaveBeenCalled();
+  });
+
+  it("gives up on a cut-short encrypted file with the usual message", async () => {
+    const { result } = renderHook(() => useBackup());
+    await act(async () => result.current.importFile(await encryptedFile(30)));
+    await act(() => result.current.unlock("correct horse"));
+
+    expect(notify.error).toHaveBeenCalledExactlyOnceWith(
+      "Couldn't read that backup file.",
+    );
+    expect(result.current.needsPassphrase).toBe(false);
+    expect(result.current.importing).toBe(false);
+  });
+
+  it("restores nothing when cancelled while the passphrase is checked", async () => {
+    const { result } = renderHook(() => useBackup());
+    await act(async () => result.current.importFile(await encryptedFile()));
+    await act(async () => {
+      const unlocking = result.current.unlock("correct horse");
+      result.current.cancelImport();
+      await unlocking;
+    });
+
+    expect(readBackup).not.toHaveBeenCalled();
+    expect(result.current.needsPassphrase).toBe(false);
+    expect(result.current.importing).toBe(false);
+  });
+
+  it("stays quiet when a cancelled unlock then fails", async () => {
+    const { result } = renderHook(() => useBackup());
+    await act(async () => result.current.importFile(await encryptedFile(30)));
+    await act(async () => {
+      const unlocking = result.current.unlock("correct horse");
+      result.current.cancelImport();
+      await unlocking;
+    });
+
+    expect(notify.error).not.toHaveBeenCalled();
   });
 });

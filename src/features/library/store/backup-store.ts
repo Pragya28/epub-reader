@@ -6,6 +6,8 @@ import type { ProgressConflict } from "../actions/import-backup";
 interface BackupStore {
   exporting: boolean;
   importing: boolean;
+  // An encrypted backup is waiting for its passphrase.
+  needsPassphrase: boolean;
   // Waiting for the user's answer mid-import; null when nothing is pending.
   conflicts: ProgressConflict[] | null;
 }
@@ -17,6 +19,7 @@ export const backupStore = create<BackupStore>()(
     (): BackupStore => ({
       exporting: false,
       importing: false,
+      needsPassphrase: false,
       conflicts: null,
     }),
     { name: "backup-store" },

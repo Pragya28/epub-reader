@@ -201,6 +201,20 @@ describe("SettingsScreen", () => {
     ).toBeInTheDocument();
   });
 
+  it("asks for a passphrase when an encrypted backup is picked", async () => {
+    const { container } = renderScreen();
+    const picker =
+      container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    // userEvent.upload drops files the picker's accept list doesn't allow.
+    await userEvent.upload(picker, new File(["LIBRUNE"], "b.librune"));
+
+    expect(
+      await screen.findByRole("alertdialog", {
+        name: "This backup is encrypted",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("gives every copy button its own name", async () => {
     writeCredentials({
       userId: "user-1",

@@ -2,7 +2,12 @@ import { useCallback } from "react";
 import { notify } from "@/components/toast/toast";
 import { BackupFormatError } from "@/services/backup/backup-types";
 import type { BackupData } from "@/services/backup/backup-types";
-import { encryptWithPassphrase } from "@/services/backup/passphrase-encryption";
+import { WrongKeyError } from "@/services/backup/backup-encryption";
+import {
+  decryptWithPassphrase,
+  encryptWithPassphrase,
+  isPassphraseEncrypted,
+} from "@/services/backup/passphrase-encryption";
 import { downloadBlob } from "@/utils/download-blob";
 import { timestampedFilename } from "@/utils/timestamped-filename";
 import { logger as rootLogger } from "@/shared/logger/logger";
@@ -18,9 +23,16 @@ import { backupStore } from "../store/backup-store";
 
 const logger = rootLogger.child("use-backup");
 
+async function bytesOf(blob: Blob): Promise<Uint8Array<ArrayBuffer>> {
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
 async function encryptBackup(backup: Blob, passphrase: string): Promise<Blob> {
-  const bytes = new Uint8Array(await backup.arrayBuffer());
-  return new Blob([await encryptWithPassphrase(bytes, passphrase)], {
+  const encrypted = await encryptWithPassphrase(
+    await bytesOf(backup),
+    passphrase,
+  );
+  return new Blob([encrypted], {
     type: "application/octet-stream",
   });
 }
@@ -35,9 +47,22 @@ function summarize(s: ApplyBackupSummary): string {
 
 // The backup being imported, while its conflicts wait for an answer.
 let pending: BackupData | null = null;
+// The encrypted backup being imported, while it waits for its passphrase.
+let locked: File | null = null;
+
+function failImport(error: unknown) {
+  if (error instanceof BackupFormatError) {
+    notify.error(error.message);
+  } else {
+    logger.error("import failed", error);
+    notify.error("Couldn't read that backup file.");
+  }
+  locked = null;
+  backupStore.setState({ needsPassphrase: false, importing: false });
+}
 
 export function useBackup() {
-  const { exporting, importing, conflicts } = backupStore();
+  const { exporting, importing, needsPassphrase, conflicts } = backupStore();
 
   const exportNow = useCallback(async (passphrase?: string) => {
     backupStore.setState({ exporting: true });
@@ -74,11 +99,10 @@ export function useBackup() {
     [],
   );
 
-  const importFile = useCallback(
-    async (file: File) => {
-      backupStore.setState({ importing: true });
+  const restore = useCallback(
+    async (backup: Blob) => {
       try {
-        const { data, conflicts: found } = await readBackup(file);
+        const { data, conflicts: found } = await readBackup(backup);
         if (found.length > 0) {
           pending = data;
           backupStore.setState({ conflicts: found });
@@ -86,16 +110,51 @@ export function useBackup() {
         }
         await finish(data, new Map());
       } catch (error) {
-        if (error instanceof BackupFormatError) {
-          notify.error(error.message);
-        } else {
-          logger.error("import failed", error);
-          notify.error("Couldn't read that backup file.");
-        }
-        backupStore.setState({ importing: false });
+        failImport(error);
       }
     },
     [finish],
+  );
+
+  const importFile = useCallback(
+    async (file: File) => {
+      backupStore.setState({ importing: true });
+      try {
+        // The marker is at the start, so the rest isn't read yet.
+        if (isPassphraseEncrypted(await bytesOf(file.slice(0, 16)))) {
+          locked = file;
+          backupStore.setState({ needsPassphrase: true });
+          return; // wait for unlock / cancelImport
+        }
+        await restore(file);
+      } catch (error) {
+        failImport(error);
+      }
+    },
+    [restore],
+  );
+
+  // Resolves to false when the passphrase is wrong, and keeps waiting.
+  const unlock = useCallback(
+    async (passphrase: string) => {
+      const file = locked;
+      if (!file) return true;
+      let plain: Uint8Array<ArrayBuffer>;
+      try {
+        plain = await decryptWithPassphrase(await bytesOf(file), passphrase);
+      } catch (error) {
+        if (locked !== file) return true; // cancelled meanwhile
+        if (error instanceof WrongKeyError) return false;
+        failImport(error);
+        return true;
+      }
+      if (locked !== file) return true; // cancelled meanwhile
+      locked = null;
+      backupStore.setState({ needsPassphrase: false });
+      await restore(new Blob([plain]));
+      return true;
+    },
+    [restore],
   );
 
   const resolveConflicts = useCallback(
@@ -114,15 +173,22 @@ export function useBackup() {
 
   const cancelImport = useCallback(() => {
     pending = null;
-    backupStore.setState({ conflicts: null, importing: false });
+    locked = null;
+    backupStore.setState({
+      needsPassphrase: false,
+      conflicts: null,
+      importing: false,
+    });
   }, []);
 
   return {
     exporting,
     importing,
+    needsPassphrase,
     conflicts,
     exportNow,
     importFile,
+    unlock,
     resolveConflicts,
     cancelImport,
   };
