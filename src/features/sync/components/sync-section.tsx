@@ -198,6 +198,7 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
           <Button
             variant="outline"
             size="sm"
+            className="whitespace-normal"
             disabled={inProgress}
             onClick={() => setForm("join")}
           >

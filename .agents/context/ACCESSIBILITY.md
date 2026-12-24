@@ -20,6 +20,10 @@ These are enforceable now; `#27` and any future audit validate against them.
 
 **Exception — decorative cover art.** Generated book-cover placeholder titles and ornaments (`--cover-gold`, the palette gradients) are decorative representations of a book object, not UI text, and are exempt from 1.4.3. The book's real title always appears as compliant text beneath the cover.
 
+**Text size (1.4.4).** App text is sized in `rem` and follows the device's text size setting on Android (the `text-scale` meta tag, recent Chrome only) and on iPhone and iPad (a script in `index.html`). Desktop browsers have their own zoom.
+
+**Exception — pinch zoom on the library screens.** Locked by `use-viewport-zoom-lock.ts`, because pinching interferes with the library's own gestures. Text scaling above is the alternative. Every other screen allows pinch zoom.
+
 **Focus (2.4.7, 2.4.11, 2.4.13).** Every interactive control shows a visible focus ring — `focus-visible:ring` on the shared primitives, never `outline-none` without a replacement. A focused control must not be covered or displaced by sliding chrome: scroll-hidden headers and footers stay in the tab order, so focus entering them reveals them (`reveal` in `use-chrome-visibility.ts`, wired via `onFocusCapture` on the library header and the reader's header and footer). _(Shipped 2026-08-07.)_
 
 **Control boundaries (1.4.11).** `--input` marks every interactive boundary and clears 3:1 against page, card, and surface-high in both themes; `--border`/`--divider` are decorative and deliberately soft. See DESIGN.md's Boundary vs Decoration Rule. _(Shipped 2026-08-07, guarded by `src/__tests__/token-contrast.test.ts`.)_

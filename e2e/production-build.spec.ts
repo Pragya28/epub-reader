@@ -121,3 +121,40 @@ test("dist/ contains no backend code or Node-only markers", () => {
     });
   expect(leaks).toEqual([]);
 });
+
+test("the app and its fonts load offline after one visit", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/library");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        async () =>
+          (await navigator.serviceWorker.ready).active?.state === "activated",
+      ),
+    )
+    .toBe(true);
+
+  await context.setOffline(true);
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+
+  const loaded = await page.evaluate(() =>
+    Promise.all(
+      [
+        "Cinzel",
+        "Plus Jakarta Sans",
+        "JetBrains Mono",
+        "Literata",
+        "Lora",
+        "DM Sans",
+        "Atkinson Hyperlegible",
+      ].map(
+        async (name) => (await document.fonts.load(`16px "${name}"`)).length,
+      ),
+    ),
+  );
+  expect(loaded).toEqual([1, 1, 1, 1, 1, 1, 1]);
+});

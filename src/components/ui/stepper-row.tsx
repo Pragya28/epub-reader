@@ -35,7 +35,7 @@ function StepperRow({
   return (
     <div
       className={cn(
-        "flex items-center justify-between transition-opacity",
+        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 transition-opacity",
         disabled && "pointer-events-none opacity-40",
         className,
       )}

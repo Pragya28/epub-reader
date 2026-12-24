@@ -6,6 +6,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Makes rem follow Android's text size setting. -->
+    <meta name="text-scale" content="scale" />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"
@@ -17,12 +19,6 @@
       content="#17130f"
     />
     <meta name="description" content="A local-first EPUB reader" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Literata:opsz,wght@7..72,300..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap"
-      rel="stylesheet"
-    />
     <title>Librune</title>
     <script>
       // Apply the saved explicit theme before first paint so a user whose
@@ -34,6 +30,31 @@
         if (t === "dark" || t === "light")
           document.documentElement.classList.add(t);
       } catch (e) {}
+    </script>
+    <script>
+      // Makes rem follow the iPhone and iPad text size setting, which Safari
+      // only exposes through this font keyword. 17px is its default size, so
+      // the default setting leaves the page unchanged. Touch devices only: the
+      // keyword also works on a Mac, where its size means something else.
+      (function () {
+        if (
+          !window.CSS ||
+          !CSS.supports("font", "-apple-system-body") ||
+          !matchMedia("(pointer: coarse)").matches
+        )
+          return;
+        var root = document.documentElement;
+        function apply() {
+          var probe = document.createElement("span");
+          probe.style.font = "-apple-system-body";
+          root.appendChild(probe);
+          var size = parseFloat(getComputedStyle(probe).fontSize);
+          probe.remove();
+          root.style.fontSize = (size / 17) * 100 + "%";
+        }
+        apply();
+        document.addEventListener("visibilitychange", apply);
+      })();
     </script>
   </head>
   <body>
