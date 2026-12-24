@@ -61,12 +61,7 @@ export const PassphraseDialog: FC<{
             </Button>
             {/* Stays focusable while it runs, so a wrong passphrase doesn't
                 lose the keyboard position. */}
-            <Button
-              type="submit"
-              disabled={checking}
-              focusableWhenDisabled
-              className="aria-disabled:opacity-50"
-            >
+            <Button type="submit" disabled={checking} focusableWhenDisabled>
               {checking && (
                 <SpinnerIcon
                   weight="light"

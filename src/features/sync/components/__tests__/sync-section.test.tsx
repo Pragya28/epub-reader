@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -179,7 +179,7 @@ describe("SyncSection", () => {
     syncStore.setState({ inProgress: true });
     render(<SyncSection />);
 
-    expect(button("Sync now")).toBeDisabled();
+    expect(button("Sync now")).toHaveAttribute("aria-disabled", "true");
   });
 
   it("asks about conflicts, and cancelling answers with null", async () => {
@@ -206,5 +206,64 @@ describe("SyncSection", () => {
 
     await userEvent.click(button("Cancel"));
     expect(answerConflicts).toHaveBeenCalledWith(null);
+  });
+
+  // Otherwise the keyboard position falls back to the top of the page.
+  describe("keyboard focus", () => {
+    const section = () => screen.getByRole("group", { name: "Sync" });
+
+    it("isn't taken when the screen opens", async () => {
+      render(<SyncSection />);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(document.body).toHaveFocus();
+    });
+
+    it("stays in the section when a form is cancelled", async () => {
+      const user = userEvent.setup();
+      syncStore.setState({ status: "unregistered", userId: null });
+      render(<SyncSection />);
+      await user.click(button("I already use sync on another device"));
+      await user.click(button("Cancel"));
+      await waitFor(() => expect(section()).toHaveFocus());
+    });
+
+    it("moves to Sync now once a new key is saved", async () => {
+      const user = userEvent.setup();
+      syncStore.setState({ status: "unregistered", userId: null });
+      vi.mocked(setUpNewUser).mockImplementation(async () => {
+        syncStore.setState({ status: "healthy", userId: "user-1" });
+        return "ABCD-EFGH";
+      });
+      render(
+        <>
+          <button>Used earlier</button>
+          <SyncSection />
+        </>,
+      );
+      await user.click(button("Used earlier"));
+      await user.click(button("Set up sync"));
+      await user.click(
+        await screen.findByRole("button", { name: "I've saved it" }),
+      );
+      await waitFor(() => expect(button("Sync now")).toHaveFocus());
+    });
+
+    it("stays in the section when the device expires", async () => {
+      const user = userEvent.setup();
+      render(<SyncSection />);
+      await user.click(button("Sync now"));
+      act(() => syncStore.setState({ status: "expired" }));
+      await waitFor(() => expect(section()).toHaveFocus());
+    });
+
+    it("stays on Sync now while it runs", async () => {
+      const user = userEvent.setup();
+      render(<SyncSection />);
+      await user.click(button("Sync now"));
+      act(() => syncStore.setState({ inProgress: true }));
+      // jsdom leaves focus on a disabled button, which browsers don't.
+      expect(button("Sync now")).not.toBeDisabled();
+      expect(button("Sync now")).toHaveFocus();
+    });
   });
 });

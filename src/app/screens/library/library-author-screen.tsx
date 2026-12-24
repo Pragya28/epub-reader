@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 
 import { ROUTES } from "@/utils/routes";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { BookCount } from "@/features/library/components/book-count";
 import { BookGrid } from "@/features/library/components/book-grid";
 import { FilterSheet } from "@/features/library/components/filter-sheet";
@@ -35,14 +35,13 @@ export const LibraryAuthorScreen: FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="folio-header sticky top-0 z-50 flex items-center gap-1 px-5">
-        <Button
-          variant="ghost"
-          size="icon"
+        <Link
+          to={ROUTES.LIBRARY}
           aria-label="Back to library"
-          render={<Link to={ROUTES.LIBRARY} />}
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
         >
           <CaretLeftIcon weight="light" className="size-6" />
-        </Button>
+        </Link>
         <span className="section-title font-semibold text-foreground mr-auto truncate">
           {author}
         </span>

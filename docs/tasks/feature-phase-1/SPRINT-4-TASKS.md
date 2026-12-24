@@ -118,7 +118,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
     - Set up and sync from a real browser page. This is the first real use of the storage CORS rule, including reading `ETag`.
     - Confirm `deviceCount` appears after a sync.
     - Production has no users after the Sprint 2 check, so this creates the first, uninvited one. Use the account you intend to keep.
-21. ❌ **Accessibility and design pass** — keyboard and focus order through each form and dialog, both themes, mobile width; then re-run `/impeccable audit`.
+21. ✅ **Accessibility and design pass** — keyboard and focus order through each form and dialog, both themes, mobile width; then re-run `/impeccable audit`. Findings and what was not covered are in `docs/AUDIT_REPORT.md`.
 22. ✅ **Invite link** — the invite dialog copies a link, `/invite#invite=<code>`, or the code. The link opens Settings with the setup form filled in; setting up still takes a press.
     - `invite-screen.tsx` moves the code out of the address. Being after the `#`, it isn't sent to the server either.
     - On a device that already syncs, the link opens Settings and says so.

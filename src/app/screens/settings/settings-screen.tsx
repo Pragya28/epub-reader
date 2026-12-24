@@ -20,7 +20,7 @@ import {
 
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/routes";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { StepperRow } from "@/components/ui/stepper-row";
 import { Progress } from "@/components/ui/progress";
@@ -154,14 +154,13 @@ export const SettingsScreen: FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="folio-header sticky top-0 z-50 flex flex-col gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
+        <Link
+          to={ROUTES.LIBRARY}
           aria-label="Back to library"
-          render={<Link to={ROUTES.LIBRARY} />}
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
         >
           <CaretLeftIcon weight="light" className="size-6" />
-        </Button>
+        </Link>
         <div className="flex flex-col gap-1 px-1 pb-1">
           <h1 className="section-title font-semibold text-foreground uppercase leading-none">
             Settings
@@ -557,6 +556,7 @@ export const SettingsScreen: FC = () => {
                   size="sm"
                   className="shrink-0"
                   disabled={libraryBusy}
+                  focusableWhenDisabled
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {importing ? (

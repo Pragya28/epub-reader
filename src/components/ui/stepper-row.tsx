@@ -51,10 +51,10 @@ function StepperRow({
         onValueChange={(next) => {
           if (next !== null) onChange(next);
         }}
-        aria-label={label}
       >
         <NumberField.Group className="flex items-center gap-3">
           <NumberField.Decrement
+            tabIndex={0}
             aria-label={`Decrease ${label.toLowerCase()}`}
             className={buttonVariants({ variant: "outline", size: "icon-sm" })}
           >
@@ -66,11 +66,14 @@ function StepperRow({
                 for form/validation purposes — this data-testid disambiguates
                 the visible formatted field from that shadow input in tests. */}
             {/* readOnly + tabIndex -1: the value changes only via the
-                +/- buttons — no keyboard entry, no pointer scrub-drag. */}
+                +/- buttons — no typing, no pointer scrub-drag. Base UI leaves
+                those out of the tab order, expecting the field to be in it,
+                so they are put back. */}
             {/* w-[4ch]: fits the widest value ("100%") with tabular-nums so
                 every row's +/- buttons line up; the suffix sits outside it. */}
             <NumberField.Input
               readOnly
+              aria-label={label}
               tabIndex={-1}
               data-testid={`stepper-input-${label}`}
               className="w-[4ch] bg-transparent text-center text-ui tabular-nums outline-none"
@@ -81,6 +84,7 @@ function StepperRow({
           </span>
 
           <NumberField.Increment
+            tabIndex={0}
             aria-label={`Increase ${label.toLowerCase()}`}
             className={buttonVariants({ variant: "outline", size: "icon-sm" })}
           >

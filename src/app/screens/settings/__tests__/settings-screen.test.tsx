@@ -1,4 +1,10 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
@@ -19,6 +25,11 @@ function renderScreen() {
       <SettingsScreen />
     </MemoryRouter>,
   );
+}
+
+// Some buttons stay focusable while blocked, so they aren't natively disabled.
+function expectBlocked(button: HTMLElement) {
+  expect(button.matches(":disabled, [aria-disabled='true']")).toBe(true);
 }
 
 describe("SettingsScreen", () => {
@@ -215,6 +226,22 @@ describe("SettingsScreen", () => {
     ).toBeInTheDocument();
   });
 
+  it("returns focus to Import when the passphrase prompt is cancelled", async () => {
+    const { container } = renderScreen();
+    screen.getByRole("button", { name: "Import" }).focus();
+    // Not userEvent.upload, which clicks the hidden input and moves focus.
+    fireEvent.change(
+      container.querySelector<HTMLInputElement>('input[type="file"]')!,
+      { target: { files: [new File(["LIBRUNE"], "b.librune")] } },
+    );
+    await screen.findByRole("alertdialog");
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Import" })).toHaveFocus(),
+    );
+  });
+
   it("gives every copy button its own name", async () => {
     writeCredentials({
       userId: "user-1",
@@ -243,9 +270,9 @@ describe("SettingsScreen", () => {
     syncStore.setState({ status: "healthy", inProgress: true });
     renderScreen();
 
-    expect(screen.getByRole("button", { name: "Export" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Import" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Delete all" })).toBeDisabled();
+    for (const name of ["Export", "Import", "Delete all"]) {
+      expectBlocked(screen.getByRole("button", { name }));
+    }
   });
 
   it.each(["exporting", "importing"])(
@@ -256,7 +283,7 @@ describe("SettingsScreen", () => {
       renderScreen();
 
       for (const name of ["Sync now", "Export", "Import", "Delete all"]) {
-        expect(screen.getByRole("button", { name })).toBeDisabled();
+        expectBlocked(screen.getByRole("button", { name }));
       }
     },
   );

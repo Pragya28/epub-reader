@@ -1,4 +1,4 @@
-import { useState, type FC, type FormEvent } from "react";
+import { useRef, useState, type FC, type FormEvent } from "react";
 import {
   CopyIcon,
   DownloadSimpleIcon,
@@ -32,6 +32,8 @@ export const ExportForm: FC<{
   const [passphrase, setPassphrase] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  const exportButton = useRef<HTMLButtonElement>(null);
+
   const toggleEncrypt = (checked: boolean) => {
     setEncrypt(checked);
     setPassphrase(checked ? suggestPassphrase() : "");
@@ -51,18 +53,22 @@ export const ExportForm: FC<{
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (disabled) return;
+    const form = event.currentTarget;
     if (!encrypt) {
       await onExport(undefined);
       return;
     }
-    const confirmation = new FormData(event.currentTarget).get("confirmation");
+    const confirmation = new FormData(form).get("confirmation");
     if (confirmation !== passphrase) {
       setError("The passphrases don't match.");
       return;
     }
     setError(null);
     // Unchecking removes the fields, so the passphrase doesn't stay on screen.
-    if (await onExport(passphrase)) toggleEncrypt(false);
+    if (!(await onExport(passphrase))) return;
+    if (form.contains(document.activeElement)) exportButton.current?.focus();
+    toggleEncrypt(false);
   };
 
   return (
@@ -80,11 +86,13 @@ export const ExportForm: FC<{
           </span>
         </div>
         <Button
+          ref={exportButton}
           type="submit"
           variant="outline"
           size="sm"
           className="shrink-0"
           disabled={disabled}
+          focusableWhenDisabled
         >
           {exporting ? (
             <SpinnerIcon weight="light" className="size-4 animate-spin" />

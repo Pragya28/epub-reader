@@ -1,4 +1,4 @@
-import { useState, type FC } from "react";
+import { useState, type FC, type RefObject } from "react";
 import { CopyIcon, LinkIcon } from "@phosphor-icons/react";
 
 import {
@@ -22,6 +22,8 @@ interface CodeDialogProps {
   closeLabel?: string;
   // Only the button closes the dialog, not Escape.
   buttonOnly?: boolean;
+  // Where focus goes on closing, when the control that opened it is gone.
+  finalFocus?: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
@@ -34,6 +36,7 @@ export const CodeDialog: FC<CodeDialogProps> = ({
   link,
   closeLabel = "Close",
   buttonOnly = false,
+  finalFocus,
   onClose,
 }) => {
   // Shown here rather than in a toast, which screen readers can't reach while
@@ -57,7 +60,7 @@ export const CodeDialog: FC<CodeDialogProps> = ({
       open
       onOpenChange={(open) => !open && !buttonOnly && onClose()}
     >
-      <AlertDialogContent>
+      <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

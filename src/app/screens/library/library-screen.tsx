@@ -25,7 +25,7 @@ import type {
 } from "@/features/library/utils/sort-groupings";
 import { MagnifyingGlassIcon, GearIcon } from "@phosphor-icons/react";
 import { WordMark } from "@/assets/word-mark";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const SHELVES_SORT_OPTIONS: { value: ShelvesSortOption; label: string }[] = [
@@ -125,14 +125,13 @@ export const LibraryScreen: FC = () => {
       >
         <WordMark className="mr-auto h-8 w-auto shrink-0" />
         <nav className="flex items-center gap-1 text-foreground">
-          <Button
-            variant="ghost"
-            size="icon"
+          <Link
+            to={ROUTES.SEARCH}
             aria-label="Search"
-            render={<Link to={ROUTES.SEARCH} />}
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
             <MagnifyingGlassIcon weight="light" className="size-5" />
-          </Button>
+          </Link>
           <SortFilterButton
             isFiltering={
               isShelves
@@ -142,14 +141,13 @@ export const LibraryScreen: FC = () => {
             }
             onClick={() => setFilterOpen(true)}
           />
-          <Button
-            variant="ghost"
-            size="icon"
+          <Link
+            to={ROUTES.SETTINGS}
             aria-label="Settings"
-            render={<Link to={ROUTES.SETTINGS} />}
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
             <GearIcon weight="light" className="size-5" />
-          </Button>
+          </Link>
         </nav>
       </header>
 

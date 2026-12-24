@@ -255,7 +255,7 @@
     --sidebar-ring: oklch(79.03% 0.0611 87.95);
 
     --header-bg: oklch(23.29% 0.0143 81.6 / 85%);
-  --tab-strip: oklch(23.29% 0.0143 81.6);
+    --tab-strip: oklch(23.29% 0.0143 81.6);
     --shadow-soft: 0 2px 8px oklch(0% 0 0 / 0.35);
     --shadow-floating: 0 8px 40px oklch(0% 0 0 / 0.65);
   }
@@ -466,4 +466,10 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Sonner's own success text is 4.26:1 on its light background; this is above
+   the 4.5:1 minimum. The extra class outranks its stylesheet. */
+.toaster[data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: hsl(140 100% 23%);
 }

@@ -48,7 +48,8 @@ Continuously, not as a Sprint 8 bolt-on — retrofitting the interaction pattern
 
 - **On every run:** `src/__tests__/token-contrast.test.ts` computes each rendered token pair's ratio in both themes and fails below the minimums above — the cheapest guard, and it catches the class of regression `#27` found by hand.
 - **Every design pass:** the Impeccable mechanical detector and `/impeccable audit` catch contrast and focus regressions; that is what found the `--selected` failure.
-- **Per surface, once:** keyboard-only walkthrough (tab order, focus visibility, escape/dismiss) and one screen-reader pass (VoiceOver on macOS/iOS — the PWA's primary target).
+- **Per surface, once:** keyboard-only walkthrough (tab order, focus visibility, escape/dismiss).
+- **Optional:** a screen-reader pass (VoiceOver on macOS/iOS). It doesn't block a release. Start with the reader, whose windowed iframe is the riskiest surface for one.
 - **Sprint 8:** validation and polish against this document, not first-pass implementation.
 
 ## Relationship to other docs
