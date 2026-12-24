@@ -1,6 +1,6 @@
 # Feature Phase 1 · Sprint 4 — Audit Fixes Task List
 
-Generated 2026-12-25 from `docs/AUDIT_REPORT.md` (2026-12-24, 13/20: 6 P1, 10 P2, 3 P3). Each task names the finding it closes; the report has the measurements.
+Generated 2026-12-25 from the 2026-12-24 `/impeccable audit` (13/20: 6 P1, 10 P2, 3 P3). Each task names the finding it closes. That report is in this file's first commit; `docs/AUDIT_REPORT.md` now holds the one from task 23.
 
 Legend: ✅ done · 🟡 partial · ❌ missing
 
@@ -85,13 +85,13 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Part 5 — Verification
 
-21. ❌ **Full checks** — lint, build, the test suite and `pnpm test:e2e`.
+21. ✅ **Full checks** — lint, build, the test suite and `pnpm test:e2e`.
 22. ❌ **Check on real phones** — system text size on Android and iPhone, in the browser and as an installed app; pinch on Library, Search and Settings. Needs you, since the system setting can't be tested here.
-23. ❌ **Re-run `/impeccable audit`** — same scope, replacing `docs/AUDIT_REPORT.md`.
+23. ✅ **Re-run `/impeccable audit`** — same scope, 17/20 with no P0 or P1. `docs/AUDIT_REPORT.md` holds the new report.
 
 ### Done Criteria
 
-❌ No P1 or P2 is open, apart from the recorded Library zoom exception.
+🟡 No P1 is open. Two P2s are: the recorded Library zoom exception, which needs task 22, and the reader losing its place when the font size changes, which is older than these fixes.
 
 ---
 
