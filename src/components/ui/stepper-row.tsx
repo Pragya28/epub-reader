@@ -56,7 +56,9 @@ function StepperRow({
           <NumberField.Decrement
             tabIndex={0}
             aria-label={`Decrease ${label.toLowerCase()}`}
-            className={buttonVariants({ variant: "outline", size: "icon-sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon-sm" }),
+            )}
           >
             <MinusIcon className="size-3.5" weight="light" />
           </NumberField.Decrement>
@@ -86,7 +88,9 @@ function StepperRow({
           <NumberField.Increment
             tabIndex={0}
             aria-label={`Increase ${label.toLowerCase()}`}
-            className={buttonVariants({ variant: "outline", size: "icon-sm" })}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon-sm" }),
+            )}
           >
             <PlusIcon className="size-3.5" weight="light" />
           </NumberField.Increment>

@@ -117,10 +117,7 @@ export const FontSelector: FC<FontSelectorProps> = ({
             <p className="text-foreground" style={pangramStyle}>
               {PREVIEW_PANGRAM}
             </p>
-            <p
-              className="text-muted-foreground opacity-70"
-              style={alphabetStyle}
-            >
+            <p className="text-muted-foreground" style={alphabetStyle}>
               {PREVIEW_ALPHABET}
             </p>
           </div>

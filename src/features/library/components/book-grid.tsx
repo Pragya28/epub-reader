@@ -45,7 +45,7 @@ export const BookGrid: FC<BookGridProps> = memo(function BookGrid({
         <p className="text-ui uppercase tracking-[0.15em] text-destructive font-heading">
           Couldn't load your library
         </p>
-        <p className="text-ui-sm text-muted-foreground opacity-60">{error}</p>
+        <p className="text-ui-sm text-muted-foreground">{error}</p>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export const BookGrid: FC<BookGridProps> = memo(function BookGrid({
         <p className="text-ui uppercase tracking-[0.15em] text-destructive font-heading">
           Your books were cleared
         </p>
-        <p className="max-w-xs text-ui-sm text-muted-foreground opacity-80">
+        <p className="max-w-xs text-ui-sm text-muted-foreground">
           The browser reclaimed this app's storage to free up space. Re-import
           your books, and install Librune to your home screen so it can't happen
           again.
@@ -106,9 +106,7 @@ export const BookGrid: FC<BookGridProps> = memo(function BookGrid({
           {isSearch ? "No books found" : emptyTitle}
         </p>
         {!isSearch && (
-          <p className="text-ui-sm text-muted-foreground opacity-60">
-            {emptyDescription}
-          </p>
+          <p className="text-ui-sm text-muted-foreground">{emptyDescription}</p>
         )}
       </div>
     );

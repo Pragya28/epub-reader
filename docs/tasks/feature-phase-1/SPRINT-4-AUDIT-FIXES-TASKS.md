@@ -41,15 +41,15 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Part 2 — Colour and theme
 
-5. ❌ **Remove opacity from text** (P1, faded text) — `search-screen.tsx`, `book-grid.tsx`, `font-selector.tsx`, `book-card.tsx`. Use the muted colour at full strength; finished titles keep the strikethrough. Changes the look slightly: this text gets darker.
-6. ❌ **Strengthen focus indicators** (P1, faint focus) — `index.css`, `search-result-row.tsx`, `font-selector.tsx`, `search-screen.tsx`, `radio-group.tsx`. Use the full `ring` colour, and make focus look different from selection in the typeface list. Add any half-strength ring that remains to `token-contrast.test.ts`.
-7. ❌ **Use one definition of dark** (P2, two dark themes) — `src/index.css`. Make `dark:` styles apply when the theme is System and the device is dark. Changes the look slightly for those users.
-8. ❌ **Apply the chosen theme everywhere** (P2, partly applied) — `toaster.tsx`, `iframe-renderer.ts`, `reader-iframe-styles.ts`, `index.css`, `index.html`, `use-apply-theme.ts`. Covers toasts, the chapter ornament, native controls and the browser's theme colour. Test all four combinations of chosen and system theme.
-9. ❌ **Restore stepper borders** (P2) — `stepper-row.tsx`. Wrap the button classes in `cn()`.
+5. ✅ **Remove opacity from text** (P1, faded text) — `search-screen.tsx`, `book-grid.tsx`, `font-selector.tsx`, `book-card.tsx`. Use the muted colour at full strength; finished titles keep the strikethrough. Changes the look slightly: this text gets darker.
+6. ✅ **Strengthen focus indicators** (P1, faint focus) — `index.css`, `search-result-row.tsx`, `font-selector.tsx`, `search-screen.tsx`, `radio-group.tsx`. Use the full `ring` colour, and make focus look different from selection in the typeface list. No half-strength ring remains, so `token-contrast.test.ts` already covers them.
+7. ✅ **Use one definition of dark** (P2, two dark themes) — `src/index.css`. Make `dark:` styles apply when the theme is System and the device is dark. Changes the look slightly for those users.
+8. ✅ **Apply the chosen theme everywhere** (P2, partly applied) — `toaster.tsx`, `iframe-renderer.ts`, `reader-iframe-styles.ts`, `index.css`, `index.html`, `use-apply-theme.ts`. Covers toasts, the chapter ornament, native controls and the browser's theme colour. Test all four combinations of chosen and system theme.
+9. ✅ **Restore stepper borders** (P2) — `stepper-row.tsx`. Wrap the button classes in `cn()`.
 
 ### Done Criteria
 
-❌ Text and focus meet their contrast minimums, and a chosen theme overrides the device everywhere.
+✅ Text and focus meet their contrast minimums, and a chosen theme overrides the device everywhere.
 
 ---
 

@@ -144,6 +144,7 @@ export const READER_BASE_STYLE = `
 
   /* Explicit theme choice wins over the OS-level prefers-color-scheme. */
   :root[data-theme="light"] {
+    color-scheme: light;
     --sep-ink:  ${SEPARATOR_COLOR_LIGHT};
     --sep-fade: oklch(98.38% 0.0159 82.79);
     --sep-text: oklch(22.57% 0.0237 96.74);
@@ -151,6 +152,7 @@ export const READER_BASE_STYLE = `
   }
 
   :root[data-theme="dark"] {
+    color-scheme: dark;
     --sep-ink:  ${SEPARATOR_COLOR_DARK};
     --sep-fade: oklch(18.38% 0.0052 67.5);
     --sep-text: oklch(93.85% 0.0254 86.87);

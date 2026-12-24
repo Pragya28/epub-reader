@@ -1,9 +1,10 @@
 import { Toaster as UIToaster } from "@/components/ui/sonner";
+import type { AppTheme } from "@/types/preferences.types";
 
-export function Toaster() {
+export function Toaster({ theme }: { theme: AppTheme }) {
   return (
     <UIToaster
-      theme="system"
+      theme={theme}
       position="top-center"
       richColors
       toastOptions={{

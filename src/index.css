@@ -180,7 +180,18 @@
     U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-@custom-variant dark (&:is(.dark *));
+/* Matches the dark token blocks below: an explicit choice, or the system's when
+   there is none. :where() keeps both selectors at the same specificity. */
+@custom-variant dark {
+  &:is(.dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is(:root:where(:not(.light, .dark)) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --font-sans: var(--font-ui);
@@ -522,10 +533,18 @@
     /* Lets the browser theme native UI (scrollbars, form controls,
        the mobile status bar) to match automatically. */
     color-scheme: light dark;
+
+    &.light {
+      color-scheme: light;
+    }
+
+    &.dark {
+      color-scheme: dark;
+    }
   }
 
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   body {

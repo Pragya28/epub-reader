@@ -180,7 +180,7 @@ export const SearchScreen: FC = () => {
         >
           <ArrowLeftIcon className="size-5" weight="light" />
         </Button>
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md bg-card px-3 py-2.5 ring-1 ring-transparent focus-within:ring-ring/50">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md bg-card px-3 py-2.5 ring-1 ring-transparent focus-within:ring-ring">
           <SearchIcon
             className="size-4 shrink-0 text-muted-foreground"
             weight="light"
@@ -270,7 +270,7 @@ export const SearchScreen: FC = () => {
               <EmptyTitle className="text-ui uppercase tracking-[0.15em] text-muted-foreground">
                 Search your library
               </EmptyTitle>
-              <EmptyDescription className="text-ui-sm opacity-60">
+              <EmptyDescription className="text-ui-sm">
                 Find a book by title or author, or search inside the text of
                 every book you've imported.
               </EmptyDescription>
@@ -301,7 +301,7 @@ export const SearchScreen: FC = () => {
               <EmptyTitle className="text-ui uppercase tracking-[0.15em] text-muted-foreground">
                 No results found
               </EmptyTitle>
-              <EmptyDescription className="text-ui-sm opacity-60">
+              <EmptyDescription className="text-ui-sm">
                 {hiddenCount > 0
                   ? `${hiddenCount} ${hiddenCount === 1 ? "result is" : "results are"} hidden by the current filter.`
                   : "Try a different word, or check the spelling."}

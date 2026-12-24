@@ -16,6 +16,18 @@ export function useApplyTheme(): void {
       const root = document.documentElement;
       root.classList.remove("dark", "light");
       if (theme !== "system") root.classList.add(theme);
+
+      // The browser's own bars, from the two theme-color tags in index.html.
+      document
+        .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+        .forEach((meta) => {
+          const own = meta.dataset.theme;
+          if (theme === "system") {
+            meta.media = `(prefers-color-scheme: ${own})`;
+          } else {
+            meta.media = own === theme ? "all" : "not all";
+          }
+        });
     };
 
     let current = preferencesStore.getState().theme;
