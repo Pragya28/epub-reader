@@ -26,8 +26,14 @@ import type {
 import { MagnifyingGlassIcon, GearIcon } from "@phosphor-icons/react";
 import { WordMark } from "@/assets/word-mark";
 import { buttonVariants } from "@/components/ui/button";
-import { PILL_BAR_CLASS, PILL_CLASS } from "@/components/pill-bar/pill-bar";
+import { PillBar } from "@/components/pill-bar/pill-bar";
 import { useDocumentTitle } from "@/shared/hooks/use-document-title";
+
+const SECTION_LINKS = [
+  // Shelves is under the same path, so without `end` it would match Books too.
+  { to: ROUTES.LIBRARY, label: "Books", end: true },
+  { to: ROUTES.LIBRARY_SHELVES, label: "Shelves" },
+];
 
 const SHELVES_SORT_OPTIONS: { value: ShelvesSortOption; label: string }[] = [
   { value: "alphabetical", label: "A–Z" },
@@ -165,22 +171,7 @@ export const LibraryScreen: FC = () => {
             headerVisible ? "top-(--header-height)" : "top-0"
           }`}
         >
-          <nav aria-label="Library sections" className={PILL_BAR_CLASS}>
-            <Link
-              to={ROUTES.LIBRARY}
-              aria-current={isShelves ? undefined : "page"}
-              className={PILL_CLASS}
-            >
-              Books
-            </Link>
-            <Link
-              to={ROUTES.LIBRARY_SHELVES}
-              aria-current={isShelves ? "page" : undefined}
-              className={PILL_CLASS}
-            >
-              Shelves
-            </Link>
-          </nav>
+          <PillBar label="Library sections" links={SECTION_LINKS} />
         </div>
 
         <div className="flex flex-col gap-4 px-5">

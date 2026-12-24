@@ -11,7 +11,7 @@ import {
   useSearchScreen,
   type SearchScope,
 } from "@/features/library/hooks/use-search-screen";
-import { PILL_BAR_CLASS, PILL_CLASS } from "@/components/pill-bar/pill-bar";
+import { PillBar } from "@/components/pill-bar/pill-bar";
 import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import {
   loadSearchResultDisplays,
@@ -229,23 +229,13 @@ export const SearchScreen: FC = () => {
       </div>
 
       <div className="px-4 py-4">
-        <div
-          role="group"
-          aria-label="Search in"
-          className={`mb-4 ${PILL_BAR_CLASS}`}
-        >
-          {SEARCH_SCOPE_OPTIONS.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={value === scope}
-              onClick={() => setScope(value)}
-              className={PILL_CLASS}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <PillBar
+          label="Search in"
+          options={SEARCH_SCOPE_OPTIONS}
+          value={scope}
+          onChange={setScope}
+          className="mb-4"
+        />
 
         {isSearching && (
           <ToggleGroup
