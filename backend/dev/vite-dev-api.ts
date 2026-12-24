@@ -8,6 +8,7 @@ import type { Plugin } from "vite";
 import type { BlobStore } from "../blob/blob.js";
 
 const BLOB_PATH = "/dev-blob/";
+const EXPIRE_PATH = "/dev-expire/";
 
 async function toRequest(req: IncomingMessage): Promise<Request> {
   const chunks: Buffer[] = [];
@@ -57,6 +58,16 @@ export function devApi(): Plugin {
       : new Response(null, { status: 404 });
   }
 
+  // Ages a device past the idle limit, which otherwise takes a week to reach.
+  async function handleExpire(deviceId: string): Promise<Response> {
+    const pg = await database;
+    const result = await pg?.query(
+      "UPDATE devices SET last_seen_at = last_seen_at - interval '8 days' WHERE device_id = $1",
+      [deviceId],
+    );
+    return new Response(null, { status: result?.affectedRows ? 204 : 404 });
+  }
+
   return {
     name: "dev-api",
     apply: "serve",
@@ -94,14 +105,15 @@ export function devApi(): Plugin {
           name !== undefined &&
           req.method === "POST" &&
           existsSync(`${server.config.root}/api/${name}.ts`);
-        if (!isApi && !path.startsWith(BLOB_PATH)) return next();
+        const isExpire = req.method === "POST" && path.startsWith(EXPIRE_PATH);
+        if (!isApi && !isExpire && !path.startsWith(BLOB_PATH)) return next();
 
         toRequest(req)
-          .then((request) =>
-            isApi
-              ? handleApi(request, name)
-              : handleBlob(request, path.slice(BLOB_PATH.length)),
-          )
+          .then((request) => {
+            if (isApi) return handleApi(request, name);
+            if (isExpire) return handleExpire(path.slice(EXPIRE_PATH.length));
+            return handleBlob(request, path.slice(BLOB_PATH.length));
+          })
           .then((response) => send(res, response))
           .catch(next);
       });

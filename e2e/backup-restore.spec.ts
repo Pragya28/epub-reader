@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
 import os from "node:os";
 import { mkdtemp, rm } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+
+import { BOOK_TITLE, importBook } from "./import-book";
 
 /**
  * Sprint 8 Day 6 item 31 — the "export -> clear data -> import" recovery
@@ -11,11 +12,6 @@ import { fileURLToPath } from "node:url";
  * its reading position come back. Runs across the mobile/tablet/desktop
  * projects in playwright.config.ts.
  */
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FIXTURE = path.join(__dirname, "../src/tests/fixtures/valid-book.epub");
-const BOOK_TITLE = "The Nature of a Crime";
-const MIN_TARGET_PX = 24;
 
 /** Text of the library's "Continue reading" banner, e.g. "3 of 12 · 40%".
  * Returns null when the banner isn't shown (no book / no progress). */
@@ -40,31 +36,6 @@ let downloadDir: string | undefined;
 test.afterEach(async () => {
   if (downloadDir) await rm(downloadDir, { recursive: true, force: true });
 });
-
-async function importBook(page: Page) {
-  await page.goto("/library");
-  const fab = page.getByRole("button", { name: "Add to library" });
-  await fab.click();
-
-  // The FAB arc animates each action in from scale(0.4) (arc-fab-group.tsx),
-  // so the import button only reaches full size once that transition settles.
-  const importButton = page.getByRole("button", { name: "Import Book" });
-  await expect(importButton).toBeVisible();
-  await expect
-    .poll(async () => (await importButton.boundingBox())?.width ?? 0)
-    .toBeGreaterThanOrEqual(MIN_TARGET_PX);
-
-  const [fileChooser] = await Promise.all([
-    page.waitForEvent("filechooser"),
-    importButton.click(),
-  ]);
-  await fileChooser.setFiles(FIXTURE);
-
-  // Import success navigates straight into the reader.
-  await expect(page.getByRole("heading", { name: BOOK_TITLE })).toBeVisible({
-    timeout: 20_000,
-  });
-}
 
 test("backup and restore round-trips a book and its progress", async ({
   page,

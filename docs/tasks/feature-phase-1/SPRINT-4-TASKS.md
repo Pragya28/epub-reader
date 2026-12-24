@@ -111,8 +111,8 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 4 — Integration
 
-19. ❌ **Browser test against the real handlers** — `e2e/sync.spec.ts`. The dev server serves `/api` from the real handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). That database is shared by every test on the server, so only the first setup needs no invite code, and ageing the device row needs a way to reach it.
-    - Covers: set up, save the key, sync, reach expiry (by ageing the device row), recover.
+19. ✅ **Browser test against the real handlers** — `e2e/sync.spec.ts`. The dev server serves `/api` from the real handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). That database is shared by every test on the server and only its first setup needs no invite code, so the test runs at desktop size only. `POST /dev-expire/<device id>`, on the dev server only, ages the device row.
+    - Covers: set up, save the key, sync, reach expiry (by ageing the device row), recover. The library is emptied before recovering, so the book can only come back from the synced copy.
     - One device only. The two-device test is Sprint 5 Day 1.
 20. ❌ **Live check on production** — after merge and deploy, since preview deployments have no database or storage and `vite dev` uses stand-ins for both.
     - Set up and sync from a real browser page. This is the first real use of the storage CORS rule, including reading `ETag`.

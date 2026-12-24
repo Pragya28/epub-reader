@@ -41,7 +41,7 @@ pnpm test:e2e:build # playwright against a real build+preview (release-time smok
 pnpm coverage       # vitest run --coverage
 ```
 
-`pnpm dev` also serves the sync backend: the real `api/` handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). It needs no environment variables. Its data is lost when the dev server restarts; to set sync up again, remove `librune-sync-credentials` from the browser's `localStorage`.
+`pnpm dev` also serves the sync backend: the real `api/` handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). It needs no environment variables. Its data is lost when the dev server restarts; to set sync up again, remove `librune-sync-credentials` from the browser's `localStorage`. To see an expired device, `POST /dev-expire/<device id>`; the id is under `librune-sync-device-id` there.
 
 Run a single test file:
 

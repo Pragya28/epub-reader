@@ -1,0 +1,35 @@
+import { expect, type Page } from "@playwright/test";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const FIXTURE = path.join(__dirname, "../src/tests/fixtures/valid-book.epub");
+const MIN_TARGET_PX = 24;
+
+export const BOOK_TITLE = "The Nature of a Crime";
+
+/** Imports the fixture book from the library, which ends in the reader. */
+export async function importBook(page: Page) {
+  await page.goto("/library");
+  const fab = page.getByRole("button", { name: "Add to library" });
+  await fab.click();
+
+  // The FAB arc animates each action in from scale(0.4) (arc-fab-group.tsx),
+  // so the import button only reaches full size once that transition settles.
+  const importButton = page.getByRole("button", { name: "Import Book" });
+  await expect(importButton).toBeVisible();
+  await expect
+    .poll(async () => (await importButton.boundingBox())?.width ?? 0)
+    .toBeGreaterThanOrEqual(MIN_TARGET_PX);
+
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    importButton.click(),
+  ]);
+  await fileChooser.setFiles(FIXTURE);
+
+  // Import success navigates straight into the reader.
+  await expect(page.getByRole("heading", { name: BOOK_TITLE })).toBeVisible({
+    timeout: 20_000,
+  });
+}
