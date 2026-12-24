@@ -32,6 +32,12 @@ function StepperRow({
   disabled,
   className,
 }: StepperRowProps) {
+  // At a limit the button is only marked as disabled, because a disabled button
+  // drops keyboard focus. The limits are applied below for the same reason:
+  // given `min` and `max`, Base UI disables the buttons itself.
+  const atMin = value <= min;
+  const atMax = value >= max;
+
   return (
     <div
       className={cn(
@@ -43,18 +49,19 @@ function StepperRow({
       <span className="metadata">{label}</span>
       <NumberField.Root
         value={value}
-        min={min}
-        max={max}
         step={step}
         disabled={disabled}
         format={format}
         onValueChange={(next) => {
-          if (next !== null) onChange(next);
+          if (next === null) return;
+          const clamped = Math.min(max, Math.max(min, next));
+          if (clamped !== value) onChange(clamped);
         }}
       >
         <NumberField.Group className="flex items-center gap-3">
           <NumberField.Decrement
             tabIndex={0}
+            aria-disabled={atMin || undefined}
             aria-label={`Decrease ${label.toLowerCase()}`}
             className={cn(
               buttonVariants({ variant: "outline", size: "icon-sm" }),
@@ -87,6 +94,7 @@ function StepperRow({
 
           <NumberField.Increment
             tabIndex={0}
+            aria-disabled={atMax || undefined}
             aria-label={`Increase ${label.toLowerCase()}`}
             className={cn(
               buttonVariants({ variant: "outline", size: "icon-sm" }),

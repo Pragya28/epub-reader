@@ -124,8 +124,14 @@ export const ReaderToolbar: FC<ReaderToolbarProps> = ({ onOpenChange }) => {
               it, per the "apply theme to reader" switch. */}
           {!applyThemeToReader && (
             <div className="flex items-center justify-between">
-              <span className="metadata">Theme</span>
-              <ThemeSelector value={readerTheme} onChange={setReaderTheme} />
+              <span id="reader-theme-label" className="metadata">
+                Theme
+              </span>
+              <ThemeSelector
+                aria-labelledby="reader-theme-label"
+                value={readerTheme}
+                onChange={setReaderTheme}
+              />
             </div>
           )}
 

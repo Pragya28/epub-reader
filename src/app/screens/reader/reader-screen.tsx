@@ -15,6 +15,7 @@ import {
 import { Progress, ProgressValue } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { getBookCoverVisual } from "@/shared/ornaments";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import { ContinueReadingBanner } from "@/features/library/components/continue-reading-banner";
 
 export const ReaderScreen: FC = () => {
@@ -53,6 +54,8 @@ export const ReaderScreen: FC = () => {
     goToLibrary,
     retryLoad,
   } = useReaderScreen();
+
+  useDocumentTitle(readerDocument?.book.title);
 
   if (isLoading) {
     const { palette, OrnamentComponent } = bookId

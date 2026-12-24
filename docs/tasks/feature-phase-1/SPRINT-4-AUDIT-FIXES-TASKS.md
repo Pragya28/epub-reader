@@ -55,17 +55,17 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Part 3 — Keyboard and screen readers
 
-10. ❌ **Keep focus clear of the Settings header** (P1) — `settings-screen.tsx`, `index.css`. Shift+Tab from the bottom to the top must never leave a control behind the header, including at 200% text.
-11. ❌ **Announce search results** (P1) — `search-screen.tsx`. One status element that stays on the page and covers searching, the result count, no results and "type more".
-12. ❌ **Add menu keyboard support** (P2) — `arc-fab-group.tsx`. Opening moves focus to the first action, Tab moves through the rest, and Escape closes the menu and returns focus to the + button. Each action gets a mouse tooltip.
-13. ❌ **Stop reading controls losing focus** (P2) — `font-selector.tsx`, `stepper-row.tsx`. Opening the typeface list moves focus to the selected font, the button reports whether it is open, and steppers stay focusable at their limits.
-14. ❌ **Name the option groups** (P2) — `theme-selector.tsx`, `filter-sheet.tsx`. Link each visible label to its buttons.
-15. ❌ **Page titles and headings** (P2) — `index.html` and the screens. A title per screen, with the book title in the reader. An `h1` on Library and Search, and a `main` on Search. The headings can be visually hidden.
-16. ❌ **Correct the tab roles** (P3) — `library-screen.tsx`, `search-screen.tsx`. Books and Shelves become links; the Search scope becomes a labelled button group. Same look.
+10. ✅ **Keep focus clear of the Settings header** (P1) — `settings-screen.tsx`, `index.css`. Shift+Tab from the bottom to the top must never leave a control behind the header, including at 200% text.
+11. ✅ **Announce search results** (P1) — `search-screen.tsx`. One status element that stays on the page and covers searching, the result count, no results and "type more".
+12. ✅ **Add menu keyboard support** (P2) — `arc-fab-group.tsx`. Opening moves focus to the first action, Tab moves through the rest, and Escape closes the menu and returns focus to the + button. Each action gets a mouse tooltip.
+13. ✅ **Stop reading controls losing focus** (P2) — `font-selector.tsx`, `stepper-row.tsx`. Opening the typeface list moves focus to the selected font, the button reports whether it is open, and steppers stay focusable at their limits.
+14. ✅ **Name the option groups** (P2) — `theme-selector.tsx`, `filter-sheet.tsx`. Link each visible label to its buttons.
+15. ✅ **Page titles and headings** (P2) — `index.html` and the screens. A title per screen, with the book title in the reader. An `h1` on Library and Search, and a `main` on Search. The headings can be visually hidden.
+16. ✅ **Correct the tab roles** (P3) — `library-screen.tsx`, `search-screen.tsx`. Books and Shelves become links; the Search scope becomes a labelled button group. Same look.
 
 ### Done Criteria
 
-❌ Every audited screen can be used by keyboard alone, with focus always visible.
+✅ Every audited screen can be used by keyboard alone, with focus always visible.
 
 ---
 

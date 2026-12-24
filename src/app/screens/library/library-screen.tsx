@@ -1,6 +1,6 @@
 import { ROUTES } from "@/utils/routes";
 import type { FC } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
 import { useLibraryScreen } from "@/features/library/hooks/use-library-screen";
 import { BookGrid } from "@/features/library/components/book-grid";
@@ -26,7 +26,8 @@ import type {
 import { MagnifyingGlassIcon, GearIcon } from "@phosphor-icons/react";
 import { WordMark } from "@/assets/word-mark";
 import { buttonVariants } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PILL_BAR_CLASS, PILL_CLASS } from "@/components/pill-bar/pill-bar";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 
 const SHELVES_SORT_OPTIONS: { value: ShelvesSortOption; label: string }[] = [
   { value: "alphabetical", label: "A–Z" },
@@ -63,8 +64,9 @@ export const LibraryScreen: FC = () => {
   } = useLibraryScreen();
 
   const location = useLocation();
-  const navigate = useNavigate();
   const isShelves = location.pathname === ROUTES.LIBRARY_SHELVES;
+  const screenName = isShelves ? "Shelves" : "Library";
+  useDocumentTitle(screenName);
 
   const {
     sortBy: shelvesSortBy,
@@ -155,21 +157,24 @@ export const LibraryScreen: FC = () => {
       {/* Extra bottom padding keeps content clear of the fixed bottom bar;
           top padding clears the fixed header above. */}
       <main className="flex-1 pt-(--header-height) pb-36">
-        <div className="sticky top-0 z-40 bg-background px-5 pt-3">
-          <Tabs
-            value={isShelves ? "shelves" : "books"}
-            onValueChange={(value) =>
-              navigate(
-                value === "shelves" ? ROUTES.LIBRARY_SHELVES : ROUTES.LIBRARY,
-              )
-            }
-            className="pb-5"
-          >
-            <TabsList variant="pill" aria-label="Library sections">
-              <TabsTrigger value="books">Books</TabsTrigger>
-              <TabsTrigger value="shelves">Shelves</TabsTrigger>
-            </TabsList>
-          </Tabs>
+        <h1 className="sr-only">{screenName}</h1>
+        <div className="sticky top-0 z-40 bg-background px-5 pt-3 pb-5">
+          <nav aria-label="Library sections" className={PILL_BAR_CLASS}>
+            <Link
+              to={ROUTES.LIBRARY}
+              aria-current={isShelves ? undefined : "page"}
+              className={PILL_CLASS}
+            >
+              Books
+            </Link>
+            <Link
+              to={ROUTES.LIBRARY_SHELVES}
+              aria-current={isShelves ? "page" : undefined}
+              className={PILL_CLASS}
+            >
+              Shelves
+            </Link>
+          </nav>
         </div>
 
         <div className="flex flex-col gap-4 px-5">

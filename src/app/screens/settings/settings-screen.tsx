@@ -53,6 +53,7 @@ import { ConfirmDeleteDialog } from "@/features/library/components/confirm-delet
 import { syncStore } from "@/features/sync/store/sync-store";
 import { SyncSection } from "@/features/sync/components/sync-section";
 import { formatBytes } from "@/utils/format-bytes";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 
 const SectionHeader: FC<{ icon: ReactNode; children: string }> = ({
   icon,
@@ -66,6 +67,7 @@ const SectionHeader: FC<{ icon: ReactNode; children: string }> = ({
 );
 
 export const SettingsScreen: FC = () => {
+  useDocumentTitle("Settings");
   const {
     theme,
     applyThemeToReader,
@@ -187,10 +189,17 @@ export const SettingsScreen: FC = () => {
 
             <div className="flex flex-col divide-y divide-border rounded-sm border border-border bg-card">
               <div className="flex flex-col gap-3 px-4 py-4">
-                <span className="text-ui-sm font-semibold text-muted-foreground">
+                <span
+                  id="visual-theme-label"
+                  className="text-ui-sm font-semibold text-muted-foreground"
+                >
                   Visual Theme
                 </span>
-                <ThemeSelector value={theme} onChange={setTheme} />
+                <ThemeSelector
+                  aria-labelledby="visual-theme-label"
+                  value={theme}
+                  onChange={setTheme}
+                />
               </div>
 
               <div className="flex items-center justify-between gap-4 px-4 py-3">

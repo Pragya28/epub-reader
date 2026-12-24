@@ -52,8 +52,11 @@ const LONG_PRESS_MS = 400;
  * action keeps consistent spacing automatically rather than needing
  * hand-tuned offsets per action.
  *
+ * Keyboard: opening moves focus to the first action, and Escape closes the
+ * menu and returns focus to the main button.
+ *
  * Two ways to trigger an action, since this is a touch-first app with no
- * hover state to reveal a label on:
+ * hover state to reveal a label on (a mouse gets a tooltip):
  * - A quick tap runs the action immediately, no label shown.
  * - A press held past LONG_PRESS_MS shows a centered preview (icon + label
  *   + "Release to perform") — like an iOS peek — and releasing while held
@@ -77,6 +80,14 @@ export const ArcFabGroup: FC<ArcFabGroupProps> = ({
   const [pressedIndex, setPressedIndex] = useState<number | null>(null);
   const [previewAction, setPreviewAction] = useState<ArcFabAction | null>(null);
   const n = actions.length;
+  const mainRef = useRef<HTMLButtonElement>(null);
+  const firstActionRef = useRef<HTMLButtonElement>(null);
+
+  // The actions come before the main button in the DOM, so without this Tab
+  // would leave the open menu instead of entering it.
+  useEffect(() => {
+    if (open) firstActionRef.current?.focus();
+  }, [open]);
 
   // Long-press bookkeeping lives in a ref, not state: the timeout callback
   // and the pointerup/click handlers all need to read/write it between
@@ -110,6 +121,8 @@ export const ArcFabGroup: FC<ArcFabGroupProps> = ({
   const close = () => {
     clearPress();
     setOpen(false);
+    // The actions are disabled while closed, which would drop focus.
+    mainRef.current?.focus();
   };
 
   const runAction = (action: ArcFabAction) => {
@@ -207,6 +220,9 @@ export const ArcFabGroup: FC<ArcFabGroupProps> = ({
       <div
         style={{ width: mainButtonSize, height: mainButtonSize }}
         className={cn("z-50", className)}
+        onKeyDown={(e) => {
+          if (open && e.key === "Escape") close();
+        }}
       >
         <div className="absolute inset-0" aria-hidden={!open}>
           {actions.map((action, i) => {
@@ -238,7 +254,9 @@ export const ArcFabGroup: FC<ArcFabGroupProps> = ({
                   onPointerCancel={clearPress}
                   onPointerMove={handlePointerMove}
                   onClick={() => handleClick(action)}
+                  ref={i === 0 ? firstActionRef : undefined}
                   aria-label={action.label}
+                  title={action.label}
                   disabled={!open}
                   size="icon"
                   style={{ width: buttonSize, height: buttonSize }}
@@ -257,6 +275,7 @@ export const ArcFabGroup: FC<ArcFabGroupProps> = ({
         </div>
 
         <Button
+          ref={mainRef}
           onClick={(e) => {
             e.stopPropagation();
             if (open) close();

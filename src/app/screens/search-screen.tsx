@@ -11,7 +11,8 @@ import {
   useSearchScreen,
   type SearchScope,
 } from "@/features/library/hooks/use-search-screen";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PILL_BAR_CLASS, PILL_CLASS } from "@/components/pill-bar/pill-bar";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import {
   loadSearchResultDisplays,
   type BookCache,
@@ -70,6 +71,16 @@ export const SearchScreen: FC = () => {
     needsMoreInput,
     minQueryLength,
   } = useSearchScreen();
+  useDocumentTitle("Search");
+
+  const hidden = hiddenCount > 0 ? ` · ${hiddenCount} hidden` : "";
+  const countText = `${resultCount} ${resultCount === 1 ? "result" : "results"} found${hidden}`;
+  const hintText = `Type at least ${minQueryLength} characters to search.`;
+  let status = "";
+  if (needsMoreInput) status = hintText;
+  else if (isSearching && isLoading) status = "Searching…";
+  else if (isSearching && resultCount > 0) status = countText;
+  else if (isSearching) status = `No results found${hidden}`;
 
   const [metadataCovers, setMetadataCovers] = useState<Record<string, string>>(
     {},
@@ -169,7 +180,13 @@ export const SearchScreen: FC = () => {
   }, [contentMatches, visibleCount]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
+      <h1 className="sr-only">Search</h1>
+      {/* The only live region here, always mounted: one added together with
+          its text is often not announced. */}
+      <p role="status" className="sr-only">
+        {status}
+      </p>
       <div className="flex items-center gap-2.5 border-b border-divider px-4 py-3.5">
         <Button
           variant="ghost"
@@ -212,19 +229,23 @@ export const SearchScreen: FC = () => {
       </div>
 
       <div className="px-4 py-4">
-        <Tabs
-          value={scope}
-          onValueChange={(next) => setScope(next as SearchScope)}
-          className="mb-4"
+        <div
+          role="group"
+          aria-label="Search in"
+          className={`mb-4 ${PILL_BAR_CLASS}`}
         >
-          <TabsList variant="pill" aria-label="Search in">
-            {SEARCH_SCOPE_OPTIONS.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value}>
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+          {SEARCH_SCOPE_OPTIONS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={value === scope}
+              onClick={() => setScope(value)}
+              className={PILL_CLASS}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
         {isSearching && (
           <ToggleGroup
@@ -251,9 +272,7 @@ export const SearchScreen: FC = () => {
             than "0 results found" stacked on top of it. */}
         {isSearching && (isLoading || resultCount > 0) && (
           <p className="font-reading mb-5 text-meta text-muted-foreground italic">
-            {isLoading
-              ? "Searching…"
-              : `${resultCount} ${resultCount === 1 ? "result" : "results"} found${hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ""}`}
+            {isLoading ? "Searching…" : countText}
           </p>
         )}
 
@@ -279,17 +298,13 @@ export const SearchScreen: FC = () => {
         )}
 
         {needsMoreInput && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="font-reading text-meta text-muted-foreground italic"
-          >
-            Type at least {minQueryLength} characters to search.
+          <p className="font-reading text-meta text-muted-foreground italic">
+            {hintText}
           </p>
         )}
 
         {isSearching && !isLoading && resultCount === 0 && (
-          <Empty role="status" aria-live="polite" className="py-24">
+          <Empty className="py-24">
             <EmptyHeader>
               <EmptyMedia>
                 <MagnifyingGlassMinusIcon
@@ -378,6 +393,6 @@ export const SearchScreen: FC = () => {
           />
         )}
       </div>
-    </div>
+    </main>
   );
 };

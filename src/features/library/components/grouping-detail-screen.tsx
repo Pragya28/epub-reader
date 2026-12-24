@@ -11,6 +11,7 @@ import {
   type FilterSheetSection,
 } from "@/features/library/components/filter-sheet";
 import { SortFilterButton } from "@/features/library/components/sort-filter-button";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import type { BookCounts } from "../utils/count-books";
 import type { BookWithProgress } from "../types/library.types";
 
@@ -60,6 +61,8 @@ export const GroupingDetailScreen: FC<GroupingDetailScreenProps> = ({
   emptyTitle,
   emptyDescription,
 }) => {
+  useDocumentTitle(groupingName);
+
   if (redirectToShelves) {
     return <Navigate to={ROUTES.LIBRARY_SHELVES} replace />;
   }
@@ -74,9 +77,9 @@ export const GroupingDetailScreen: FC<GroupingDetailScreenProps> = ({
         >
           <CaretLeftIcon weight="light" className="size-6" />
         </Link>
-        <span className="section-title font-semibold text-foreground mr-auto truncate">
+        <h1 className="section-title font-semibold text-foreground mr-auto truncate">
           {groupingName}
-        </span>
+        </h1>
         <SortFilterButton
           isFiltering={isFiltering}
           onClick={() => setFilterOpen(true)}

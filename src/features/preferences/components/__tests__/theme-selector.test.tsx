@@ -5,7 +5,9 @@ import { ThemeSelector } from "../theme-selector";
 
 describe("ThemeSelector", () => {
   it("marks the current value as pressed", () => {
-    render(<ThemeSelector value="dark" onChange={vi.fn()} />);
+    render(
+      <ThemeSelector aria-labelledby="label" value="dark" onChange={vi.fn()} />,
+    );
 
     expect(screen.getByRole("button", { name: "Dark" })).toHaveAttribute(
       "aria-pressed",
@@ -20,7 +22,13 @@ describe("ThemeSelector", () => {
   it("calls onChange with the clicked option", async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    render(<ThemeSelector value="system" onChange={onChange} />);
+    render(
+      <ThemeSelector
+        aria-labelledby="label"
+        value="system"
+        onChange={onChange}
+      />,
+    );
 
     await user.click(screen.getByRole("button", { name: "Light" }));
 

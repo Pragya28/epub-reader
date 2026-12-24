@@ -534,6 +534,10 @@
        the mobile status bar) to match automatically. */
     color-scheme: light dark;
 
+    /* Keeps a focused control clear of the sticky headers. Settings has the
+       tallest: about 60px of spacing and up to four lines of text. */
+    scroll-padding-top: calc(60px + 5rem);
+
     &.light {
       color-scheme: light;
     }

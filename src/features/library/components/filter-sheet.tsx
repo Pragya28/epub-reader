@@ -83,10 +83,17 @@ export const FilterSheet: FC<FilterSheetProps> = ({
               if (section.type === "chips") {
                 return (
                   <div key={section.key} className="flex flex-col gap-2">
-                    <p className="text-meta uppercase tracking-[0.08em] text-muted-foreground">
+                    <p
+                      id={`filter-sheet-${section.key}`}
+                      className="text-meta uppercase tracking-[0.08em] text-muted-foreground"
+                    >
                       {section.label}
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    <div
+                      role="group"
+                      aria-labelledby={`filter-sheet-${section.key}`}
+                      className="flex flex-wrap gap-2"
+                    >
                       {section.options.map((option) => (
                         <Button
                           key={option.value}

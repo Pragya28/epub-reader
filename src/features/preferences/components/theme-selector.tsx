@@ -3,6 +3,8 @@ import { cn } from "@/utils/cn";
 import type { AppTheme } from "@/types/preferences.types";
 
 interface ThemeSelectorProps {
+  /** Id of the visible label that names the group. */
+  "aria-labelledby": string;
   value: AppTheme;
   onChange: (value: AppTheme) => void;
 }
@@ -13,9 +15,17 @@ const THEME_OPTIONS: { value: AppTheme; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-export const ThemeSelector: FC<ThemeSelectorProps> = ({ value, onChange }) => {
+export const ThemeSelector: FC<ThemeSelectorProps> = ({
+  "aria-labelledby": labelledBy,
+  value,
+  onChange,
+}) => {
   return (
-    <div className="grid grid-cols-3 gap-1 rounded-sm border border-border bg-background p-1">
+    <div
+      role="group"
+      aria-labelledby={labelledBy}
+      className="grid grid-cols-3 gap-1 rounded-sm border border-border bg-background p-1"
+    >
       {THEME_OPTIONS.map((option) => {
         const active = value === option.value;
         return (
