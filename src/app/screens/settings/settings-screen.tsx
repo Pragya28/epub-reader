@@ -155,26 +155,31 @@ export const SettingsScreen: FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="folio-header sticky top-0 z-50 flex flex-col gap-2">
-        <Link
-          to={ROUTES.LIBRARY}
-          aria-label="Back to library"
-          className={buttonVariants({ variant: "ghost", size: "icon" })}
-        >
-          <CaretLeftIcon weight="light" className="size-6" />
-        </Link>
-        <div className="flex flex-col gap-1 px-1 pb-1">
-          <h1 className="section-title font-semibold text-foreground uppercase leading-none">
-            Settings
-          </h1>
-          <p className="text-ui-sm text-muted-foreground">
-            Customize your reading environment.
-          </p>
+      <header className="folio-header sticky top-0 z-50">
+        <div className="mx-auto flex max-w-2xl flex-col gap-2">
+          <Link
+            to={ROUTES.LIBRARY}
+            aria-label="Back to library"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon" }),
+              "self-start",
+            )}
+          >
+            <CaretLeftIcon weight="light" className="size-6" />
+          </Link>
+          <div className="flex flex-col gap-1 px-1 pb-1">
+            <h1 className="section-title font-semibold text-foreground uppercase leading-none">
+              Settings
+            </h1>
+            <p className="text-ui-sm text-muted-foreground">
+              Customize your reading environment.
+            </p>
+          </div>
         </div>
       </header>
 
       <main className="flex-1 px-4 pt-6 pb-12">
-        <div className="flex flex-col gap-8">
+        <div className="mx-auto flex max-w-2xl flex-col gap-8">
           <section className="flex flex-col gap-3">
             <SectionHeader
               icon={

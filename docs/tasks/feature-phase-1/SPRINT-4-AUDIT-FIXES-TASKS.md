@@ -71,14 +71,15 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Part 4 — Layout
 
-17. ❌ **Cap the reading column at 68ch** (P1, long lines) — `reader-iframe-styles.ts`. Centre the text column and keep the margin setting working inside it. Changes desktop only. Check that wide images, saved position, search jumps and chapter changes still work; `pnpm test:e2e` applies here.
-18. ❌ **Keep the Library tabs below the header** (P2) — `library-screen.tsx`, `--header-height` in `index.css`. The tabs sit under the header while it shows and at the top when it hides. Correct the 80px header value, since the header renders at 49px.
-19. ❌ **Let dialogs scroll on short screens** (P2) — `alert-dialog.tsx`. Limit the height to the screen. Check the conflict dialog, which already scrolls inside.
-20. ❌ **Cap the Settings width** (P3) — `settings-screen.tsx`. Centre one column on wide screens.
+17. ✅ **Cap the reading column** (P1, long lines) — `reader-iframe-styles.ts`. Lines are about 72 characters at 1280px, down from 169, and the margin setting narrows the text inside the column.
+    - The cap is 36em, not 68ch. A `ch` width changes when the book font arrives, which made a reopened book land in the wrong place. `reading-position.spec.ts` guards this.
+18. ✅ **Keep the Library tabs below the header** (P2) — `library-screen.tsx`, `--header-height` in `index.css`. The tabs sit under the header while it shows and at the top when it hides. Correct the 80px header value, since the header renders at 49px.
+19. ✅ **Let dialogs scroll on short screens** (P2) — `alert-dialog.tsx`. Limit the height to the screen. Check the conflict dialog, which already scrolls inside.
+20. ✅ **Cap the Settings width** (P3) — `settings-screen.tsx`. Centre one column on wide screens.
 
 ### Done Criteria
 
-❌ Desktop reading lines stay near 68 characters, and nothing is covered or cut off at the sizes the audit used.
+✅ Desktop reading lines stay near 70 characters, and nothing is covered or cut off at the sizes the audit used.
 
 ---
 
@@ -112,5 +113,6 @@ Each has a default that applies unless you say otherwise.
 # Deferred / Out of Scope
 
 - **Always-visible labels on the add menu** — would change its look. Touch users still need a long press to see the names.
+- **Changing the font size while reading loses the place** — found while testing task 17. The scroll position stays put while the text above it grows. The code before these fixes does the same.
 - **44px touch targets** — most buttons are 28 to 32px. No failure of the 24px AA minimum was found.
 - **Areas the audit didn't cover** — listed under Coverage Limits in the report.

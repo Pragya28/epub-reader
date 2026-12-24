@@ -3,13 +3,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FIXTURE = path.join(__dirname, "../src/tests/fixtures/valid-book.epub");
+const FIXTURES = path.join(__dirname, "../src/tests/fixtures");
 const MIN_TARGET_PX = 24;
 
 export const BOOK_TITLE = "The Nature of a Crime";
 
-/** Imports the fixture book from the library, which ends in the reader. */
-export async function importBook(page: Page) {
+/** Imports a fixture book from the library, which ends in the reader. */
+export async function importBook(
+  page: Page,
+  file = "valid-book.epub",
+  title = BOOK_TITLE,
+) {
   await page.goto("/library");
   const fab = page.getByRole("button", { name: "Add to library" });
   await fab.click();
@@ -26,10 +30,10 @@ export async function importBook(page: Page) {
     page.waitForEvent("filechooser"),
     importButton.click(),
   ]);
-  await fileChooser.setFiles(FIXTURE);
+  await fileChooser.setFiles(path.join(FIXTURES, file));
 
   // Import success navigates straight into the reader.
-  await expect(page.getByRole("heading", { name: BOOK_TITLE })).toBeVisible({
+  await expect(page.getByRole("heading", { name: title })).toBeVisible({
     timeout: 20_000,
   });
 }

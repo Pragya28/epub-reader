@@ -370,12 +370,8 @@
   /* Header */
   --header-bg: oklch(87.5% 0.045 75.14 / 85%);
   --tab-strip: oklch(87.5% 0.045 75.14);
-  --header-height: 80px;
+  --header-height: 49px;
   --header-blur: 12px;
-
-  /* Reading */
-  --reading-max-width: 68ch;
-  --reading-line-height: 1.6;
 
   /* Elevation */
   --shadow-soft: 0 2px 8px oklch(22.57% 0.0237 96.74 / 0.04);
@@ -581,19 +577,6 @@
 
   .text-secondary {
     color: var(--muted-foreground);
-  }
-
-  /* Reading layout */
-  .reading-container {
-    max-width: var(--reading-max-width);
-    margin-inline: auto;
-    font-size: var(--text-reading-md);
-    line-height: var(--reading-line-height);
-  }
-
-  .reader-content {
-    font-size: var(--text-reading-md);
-    line-height: var(--reading-line-height);
   }
 
   /* Subtle elevation */

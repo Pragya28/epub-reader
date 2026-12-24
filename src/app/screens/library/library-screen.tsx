@@ -115,8 +115,8 @@ export const LibraryScreen: FC = () => {
           fights the browser's scroll-anchoring (which "corrects" scrollY
           when layout above the viewport changes size), and mid-transition
           heights visibly squeeze the logo/icons. Taking the header out of
-          flow avoids both. `<main>` gets padding-top equal to its height
-          via the shared --header-height var so content starts below it. */}
+          flow avoids both. `<main>` gets padding-top so content starts below
+          it. */}
       <header
         onFocusCapture={revealHeader}
         className={`folio-header fixed inset-x-0 top-0 z-50 flex items-center px-5 transition-[transform,opacity] duration-300 ease-out ${
@@ -156,9 +156,15 @@ export const LibraryScreen: FC = () => {
       {/* ── Main ──────────────────────────────────────────────────────────── */}
       {/* Extra bottom padding keeps content clear of the fixed bottom bar;
           top padding clears the fixed header above. */}
-      <main className="flex-1 pt-(--header-height) pb-36">
+      <main className="flex-1 pt-20 pb-36">
         <h1 className="sr-only">{screenName}</h1>
-        <div className="sticky top-0 z-40 bg-background px-5 pt-3 pb-5">
+        {/* Sticks below the header while it shows, and at the top once it has
+            slid away. */}
+        <div
+          className={`sticky z-40 bg-background px-5 pt-3 pb-5 transition-[top] duration-300 ease-out ${
+            headerVisible ? "top-(--header-height)" : "top-0"
+          }`}
+        >
           <nav aria-label="Library sections" className={PILL_BAR_CLASS}>
             <Link
               to={ROUTES.LIBRARY}

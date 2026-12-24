@@ -176,9 +176,22 @@ export const READER_BASE_STYLE = `
        silently rendering near-invisible text in dark mode. */
     background: var(--sep-fade) !important;
     color: var(--sep-text) !important;
-    padding: 120px var(--reading-margin);
+    padding: 120px 0;
     box-sizing: border-box;
     overflow-wrap: break-word;
+  }
+
+  /* One centred column, so lines stay readable on wide screens. The margin
+     setting narrows the text inside it. In em, not ch: a ch width changes
+     when the book font arrives, and browsers stop holding the scroll
+     position when that happens, so a reopened book lands in the wrong place.
+     !important: a book's own rule for
+     <section> must not undo either. */
+  section[data-chapter] {
+    box-sizing: border-box !important;
+    max-width: 36em !important;
+    margin-inline: auto !important;
+    padding-inline: var(--reading-margin) !important;
   }
 
   body * {
