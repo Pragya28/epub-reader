@@ -90,10 +90,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 23. ✅ **Re-run `/impeccable audit`** — same scope, 17/20 with no P0 or P1. `docs/AUDIT_REPORT.md` holds the new report.
 24. ✅ **Fix what the new audit found** — the reader keeps its place when a reading setting changes (`keepPlace` in `scroll-anchor.ts`, guarded by `reading-position.spec.ts`), stepper groups are named, and buttons have 44px touch areas on touch screens.
 25. ✅ **Fix what the wider audit found** — the install banner ends before the + button, error toasts are 5.76:1 in light, page keys respect reduced motion, the reader's loading and error screens are announced, Shift+Space goes back, and the toast action has a 44px touch area. The unused swipe code is gone.
+26. ✅ **Fix the reader findings** — links are underlined in every book, the Back button sits above the footer, the end of a series book leaves room for "Next book", and focus follows links, notes and Back. `reader-links.spec.ts` guards all four.
 
 ### Done Criteria
 
-🟡 Of the findings this list covers, only the recorded Library zoom exception is left, and it needs task 22. `docs/AUDIT_REPORT.md` describes the app before task 25.
+🟡 Of the findings this list covers, only the recorded Library zoom exception is left, and it needs task 22. `docs/AUDIT_REPORT.md` describes the app before task 26.
 
 ---
 

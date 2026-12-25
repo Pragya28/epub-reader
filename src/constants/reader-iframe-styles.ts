@@ -176,7 +176,8 @@ export const READER_BASE_STYLE = `
        silently rendering near-invisible text in dark mode. */
     background: var(--sep-fade) !important;
     color: var(--sep-text) !important;
-    padding: 120px 0;
+    /* The end space grows to fit the footer, see end-space.ts. */
+    padding: 120px 0 max(120px, var(--reader-end-space, 0px));
     box-sizing: border-box;
     overflow-wrap: break-word;
   }
@@ -185,8 +186,7 @@ export const READER_BASE_STYLE = `
      setting narrows the text inside it. In em, not ch: a ch width changes
      when the book font arrives, and browsers stop holding the scroll
      position when that happens, so a reopened book lands in the wrong place.
-     !important: a book's own rule for
-     <section> must not undo either. */
+     !important: a book's own rule for <section> must not undo either. */
   section[data-chapter] {
     box-sizing: border-box !important;
     max-width: 36em !important;
@@ -197,6 +197,18 @@ export const READER_BASE_STYLE = `
   body * {
     font-family: var(--reading-font-family) !important;
     color: var(--sep-text) !important;
+  }
+
+  /* Books that mark links by colour alone would lose them to the rule above. */
+  a[href] {
+    text-decoration: underline !important;
+    text-underline-offset: 0.15em;
+  }
+
+  /* Where a followed link landed. Focused for the keyboard's sake, and not a
+     control, so it needs no ring. */
+  [data-jump-target]:focus {
+    outline: none !important;
   }
 
   p {

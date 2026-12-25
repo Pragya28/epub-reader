@@ -10,6 +10,7 @@ describe("ExternalLinkDialog", () => {
         open={false}
         href="https://example.com"
         onConfirm={vi.fn()}
+        onClosed={vi.fn()}
         onOpenChange={vi.fn()}
       />,
     );
@@ -23,6 +24,7 @@ describe("ExternalLinkDialog", () => {
         open
         href="https://example.com/page"
         onConfirm={vi.fn()}
+        onClosed={vi.fn()}
         onOpenChange={vi.fn()}
       />,
     );
@@ -40,6 +42,7 @@ describe("ExternalLinkDialog", () => {
         open
         href="https://example.com"
         onConfirm={onConfirm}
+        onClosed={vi.fn()}
         onOpenChange={vi.fn()}
       />,
     );
@@ -58,6 +61,7 @@ describe("ExternalLinkDialog", () => {
         open
         href="https://example.com"
         onConfirm={vi.fn()}
+        onClosed={vi.fn()}
         onOpenChange={onOpenChange}
       />,
     );
@@ -79,6 +83,7 @@ describe("ExternalLinkDialog", () => {
         open
         href="https://example.com/page"
         onConfirm={vi.fn()}
+        onClosed={vi.fn()}
         onOpenChange={onOpenChange}
       />,
     );

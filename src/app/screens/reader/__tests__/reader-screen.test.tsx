@@ -31,6 +31,18 @@ vi.mock("@/features/reader/actions/jump-to-toc-item", () => ({
   jumpToTocItem: (...args: unknown[]) => jumpToTocItemMock(...args),
 }));
 
+// jsdom has no layout, so nothing ever resizes.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+// Base UI's scroll area asks for these once it finds a ResizeObserver.
+Element.prototype.getAnimations ??= () => [];
+
 function renderReaderScreen(bookId = "book-1") {
   return render(
     <MemoryRouter initialEntries={[`/reader/${bookId}`]}>

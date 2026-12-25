@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { RefObject } from "react";
-import type { ParsedBook } from "@/services/epub/epub-types";
+import type { TocItem, ParsedBook } from "@/services/epub/epub-types";
 import { readerStore } from "../store/reader-store";
 import {
   preferencesStore,
@@ -51,7 +51,7 @@ interface UseReaderEngineProps {
   /** Target chapter + word to jump to and highlight, from a search result click. Takes priority over initialProgress. */
   searchJump?: { chapterIndex: number; word: string };
   /** Called when the reader taps an external link — caller handles confirmation UI. */
-  onExternalLink?: (href: string) => void;
+  onExternalLink?: (href: string, link: HTMLElement) => void;
   /** Called with raw scrollY on every scroll of the reading content, for chrome show/hide. */
   onScrollPosition?: (scrollY: number) => void;
   /** Called on a plain tap on the reading content (not a link, image, or text selection). */
@@ -82,6 +82,9 @@ export function useReaderEngine({
     | null
   >(null);
 
+  // The links behind the store's footnote positions, for focus to return to.
+  const followedLinks = useRef<HTMLElement[]>([]);
+
   const jumpBack = useCallback(() => {
     const progress = readerStore.getState().footnoteBackStack.at(-1);
     const iframe = iframeRef.current;
@@ -93,6 +96,12 @@ export function useReaderEngine({
       iframe.contentWindow as Window,
       progress,
     );
+
+    // The Back button is about to go. The link is too when its chapter was
+    // unloaded meanwhile; then the book itself takes focus.
+    const link = followedLinks.current.pop();
+    if (link?.isConnected) link.focus({ preventScroll: true });
+    else iframe.focus({ preventScroll: true });
   }, [iframeRef]);
 
   useEffect(() => {
@@ -114,6 +123,7 @@ export function useReaderEngine({
     let scrollCleanup: (() => void) | undefined;
     let preferenceCleanup: (() => void) | undefined;
     let cancelled = false;
+    followedLinks.current = [];
     let restoredInitialPosition = false;
     // Tracks chapter loads currently in flight — loadedChapterIndices only
     // updates once the async parse resolves, so without this a chapter whose
@@ -516,6 +526,41 @@ export function useReaderEngine({
         });
       };
 
+      /** Goes to a linked place in the book, and takes keyboard focus along so
+       * the next Tab continues from there. */
+      const followLink = async (link: HTMLElement, item: TocItem) => {
+        if (item.fragmentId) {
+          readerStore.getState().pushFootnoteBackPosition(
+            computeReaderProgress({
+              iframeDoc,
+              win,
+              activeIndex: readerStore.getState().currentChapterIndex,
+              totalChapters,
+              chapterWordOffsets,
+            }),
+          );
+          followedLinks.current.push(link);
+        }
+
+        await jumpToTocItem(item, iframeDoc, win, parsedBook);
+        if (cancelled) return;
+
+        const target =
+          (item.fragmentId && iframeDoc.getElementById(item.fragmentId)) ||
+          iframeDoc.querySelector<HTMLElement>(
+            `section[data-chapter="${item.chapterIndex}"]`,
+          );
+        if (!target) return;
+        target.focus({ preventScroll: true });
+        // Most targets can't take focus until told to. `tabIndex` doesn't
+        // show which: it is 0 on an `<a id>` with no href, a common one.
+        if (iframeDoc.activeElement !== target) {
+          target.tabIndex = -1;
+          target.dataset.jumpTarget = "";
+          target.focus({ preventScroll: true });
+        }
+      };
+
       const onLinkClick = (e: MouseEvent) => {
         const anchor = (e.target as Element).closest("a");
         if (!anchor) {
@@ -537,7 +582,7 @@ export function useReaderEngine({
         // External link — open in parent window's new tab, never navigate iframe
         if (/^[a-z][a-z\d+\-.]*:/i.test(href)) {
           e.preventDefault();
-          onExternalLink?.(href);
+          onExternalLink?.(href, anchor);
           return;
         }
 
@@ -551,29 +596,13 @@ export function useReaderEngine({
 
           e.preventDefault();
 
-          const store = readerStore.getState();
-          store.pushFootnoteBackPosition(
-            computeReaderProgress({
-              iframeDoc,
-              win,
-              activeIndex: store.currentChapterIndex,
-              totalChapters,
-              chapterWordOffsets,
-            }),
-          );
-
-          void jumpToTocItem(
-            {
-              label: "",
-              href,
-              chapterIndex: store.currentChapterIndex,
-              fragmentId,
-              children: [],
-            },
-            iframeDoc,
-            win,
-            parsedBook,
-          );
+          void followLink(anchor, {
+            label: "",
+            href,
+            chapterIndex: readerStore.getState().currentChapterIndex,
+            fragmentId,
+            children: [],
+          });
           return;
         }
 
@@ -616,31 +645,15 @@ export function useReaderEngine({
 
         // Only footnote/endnote-style links target a fragment — record where we
         // jumped from so the reader can return to it (TOC/prev-next navigation
-        // has no fragment and isn't something users expect to "return" from).
-        if (fragmentId) {
-          readerStore.getState().pushFootnoteBackPosition(
-            computeReaderProgress({
-              iframeDoc,
-              win,
-              activeIndex: readerStore.getState().currentChapterIndex,
-              totalChapters,
-              chapterWordOffsets,
-            }),
-          );
-        }
-
-        void jumpToTocItem(
-          {
-            label: "",
-            href,
-            chapterIndex: spineIndex,
-            fragmentId,
-            children: [],
-          },
-          iframeDoc,
-          win,
-          parsedBook,
-        );
+        // has no fragment and isn't something users expect to "return" from);
+        // followLink does so.
+        void followLink(anchor, {
+          label: "",
+          href,
+          chapterIndex: spineIndex,
+          fragmentId,
+          children: [],
+        });
       };
 
       // PgUp/PgDn/arrow keys scroll by ~90% of the viewport (a full page would

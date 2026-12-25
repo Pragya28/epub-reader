@@ -39,11 +39,15 @@ export const ReaderScreen: FC = () => {
     pendingExternalHref,
     setPendingExternalHref,
     confirmExternalLink,
+    focusExternalLink,
     openInAnotherTab,
     setOpenInAnotherTab,
     remoteProgressAvailable,
     setRemoteProgressAvailable,
     reloadForSyncedProgress,
+    footerRef,
+    footerHeight,
+    footerShown,
     chromeVisible,
     setChromeOverlay,
     revealChrome,
@@ -188,7 +192,9 @@ export const ReaderScreen: FC = () => {
             variant="secondary"
             size="sm"
             aria-label="Return to previous position"
-            className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 shadow-floating"
+            className="absolute left-1/2 z-10 -translate-x-1/2 shadow-floating transition-[bottom] duration-300 ease-out"
+            // Clear of the footer while it shows.
+            style={{ bottom: 16 + (footerShown ? footerHeight : 0) }}
             onClick={jumpBack}
           >
             <ArrowUUpLeftIcon className="size-4" weight="light" />
@@ -200,9 +206,10 @@ export const ReaderScreen: FC = () => {
       {/* Footer — pinned visible while a "Next book" is offered at the end of
           the book, so scrolling can't hide the banner. */}
       <footer
+        ref={footerRef}
         onFocusCapture={revealChrome}
         className={`folio-header absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 transition-[transform,opacity] duration-300 ease-out ${
-          chromeVisible || nextBook
+          footerShown
             ? "translate-y-0 opacity-100"
             : "translate-y-full opacity-0 pointer-events-none"
         }`}
@@ -277,6 +284,7 @@ export const ReaderScreen: FC = () => {
         open={pendingExternalHref !== null}
         href={pendingExternalHref ?? ""}
         onConfirm={confirmExternalLink}
+        onClosed={focusExternalLink}
         onOpenChange={(open) => {
           if (!open) {
             setPendingExternalHref(null);

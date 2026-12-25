@@ -1128,7 +1128,10 @@ describe("useReaderEngine", () => {
 
       fireClick("https://example.com/page");
 
-      expect(onExternalLink).toHaveBeenCalledWith("https://example.com/page");
+      expect(onExternalLink).toHaveBeenCalledWith(
+        "https://example.com/page",
+        expect.any(HTMLElement),
+      );
     });
 
     it("calls onExternalLink for mailto: links", async () => {
@@ -1147,7 +1150,10 @@ describe("useReaderEngine", () => {
 
       fireClick("mailto:author@example.com");
 
-      expect(onExternalLink).toHaveBeenCalledWith("mailto:author@example.com");
+      expect(onExternalLink).toHaveBeenCalledWith(
+        "mailto:author@example.com",
+        expect.any(HTMLElement),
+      );
     });
 
     it("does not call onExternalLink for internal links", async () => {
@@ -1247,7 +1253,10 @@ describe("useReaderEngine", () => {
       // Click fires on <em> inside <a href="https://...">
       fireClick("https://example.com", true);
 
-      expect(onExternalLink).toHaveBeenCalledWith("https://example.com");
+      expect(onExternalLink).toHaveBeenCalledWith(
+        "https://example.com",
+        expect.any(HTMLElement),
+      );
     });
 
     it("ignores clicks on elements with no anchor ancestor", async () => {
