@@ -163,7 +163,7 @@ export const ReaderScreen: FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center">
+        <div className="flex items-center pointer-coarse:gap-3">
           <AboutBookButton
             book={readerDocument.book}
             coverUrl={coverUrl}

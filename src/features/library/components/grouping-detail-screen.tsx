@@ -69,7 +69,7 @@ export const GroupingDetailScreen: FC<GroupingDetailScreenProps> = ({
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="folio-header sticky top-0 z-50 flex items-center gap-1 px-5">
+      <header className="folio-header sticky top-0 z-50 flex items-center gap-1 px-5 pointer-coarse:gap-3">
         <Link
           to={ROUTES.LIBRARY_SHELVES}
           aria-label="Back to library"

@@ -88,10 +88,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 21. ✅ **Full checks** — lint, build, the test suite and `pnpm test:e2e`.
 22. ❌ **Check on real phones** — system text size on Android and iPhone, in the browser and as an installed app; pinch on Library, Search and Settings. Needs you, since the system setting can't be tested here.
 23. ✅ **Re-run `/impeccable audit`** — same scope, 17/20 with no P0 or P1. `docs/AUDIT_REPORT.md` holds the new report.
+24. ✅ **Fix what the new audit found** — the reader keeps its place when a reading setting changes (`keepPlace` in `scroll-anchor.ts`, guarded by `reading-position.spec.ts`), stepper groups are named, and buttons have 44px touch areas on touch screens.
 
 ### Done Criteria
 
-🟡 No P1 is open. Two P2s are: the recorded Library zoom exception, which needs task 22, and the reader losing its place when the font size changes, which is older than these fixes.
+🟡 The recorded Library zoom exception is the only finding left, and it needs task 22.
 
 ---
 
@@ -113,6 +114,4 @@ Each has a default that applies unless you say otherwise.
 # Deferred / Out of Scope
 
 - **Always-visible labels on the add menu** — would change its look. Touch users still need a long press to see the names.
-- **Changing the font size while reading loses the place** — found while testing task 17. The scroll position stays put while the text above it grows. The code before these fixes does the same.
-- **44px touch targets** — most buttons are 28 to 32px. No failure of the 24px AA minimum was found.
 - **Areas the audit didn't cover** — listed under Coverage Limits in the report.

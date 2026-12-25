@@ -30,7 +30,7 @@ These are enforceable now; `#27` and any future audit validate against them.
 
 **Motion (2.3.3).** `prefers-reduced-motion: reduce` collapses transitions and animations to 1ms globally (`index.css`), keeping final state and color feedback intact. No separate user-facing motion toggle — the OS setting is the single source. _(Shipped.)_
 
-**Target size (2.5.8).** Interactive targets ≥ 24×24 CSS px, including the icon-only chrome buttons and stepper +/− controls. Where the visual control is smaller, the hit area is extended (the `after:-inset-*` pattern already used in `switch.tsx` and `radio-group.tsx`). _(Partially shipped — not audited.)_
+**Target size (2.5.8).** Interactive targets ≥ 24×24 CSS px, including the icon-only chrome buttons and stepper +/− controls. Where the visual control is smaller, the hit area is extended (the `after:-inset-*` pattern already used in `switch.tsx` and `radio-group.tsx`). On touch screens buttons reach 44×44 through the `touch-target` utility. _(Shipped.)_
 
 **Theme and typography are accessibility features, not just preferences.** Font scale, line height, margins, and paragraph spacing already give users the reflow and spacing control that 1.4.4 and 1.4.12 ask for; the theme system covers 1.4.3 in both directions. No bespoke "high contrast mode" — meeting AA in both themes is the commitment instead.
 

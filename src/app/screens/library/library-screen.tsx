@@ -132,7 +132,8 @@ export const LibraryScreen: FC = () => {
         }`}
       >
         <WordMark className="mr-auto h-8 w-auto shrink-0" />
-        <nav className="flex items-center gap-1 text-foreground">
+        {/* Wider on touch, so the icons' 44px touch areas don't overlap. */}
+        <nav className="flex items-center gap-1 text-foreground pointer-coarse:gap-3">
           <Link
             to={ROUTES.SEARCH}
             aria-label="Search"

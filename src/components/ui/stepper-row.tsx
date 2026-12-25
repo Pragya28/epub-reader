@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { NumberField } from "@base-ui/react/number-field";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 
@@ -35,6 +36,7 @@ function StepperRow({
   // At a limit the button is only marked as disabled, because a disabled button
   // drops keyboard focus. The limits are applied below for the same reason:
   // given `min` and `max`, Base UI disables the buttons itself.
+  const labelId = useId();
   const atMin = value <= min;
   const atMax = value >= max;
 
@@ -46,7 +48,9 @@ function StepperRow({
         className,
       )}
     >
-      <span className="metadata">{label}</span>
+      <span id={labelId} className="metadata">
+        {label}
+      </span>
       <NumberField.Root
         value={value}
         step={step}
@@ -58,7 +62,10 @@ function StepperRow({
           if (clamped !== value) onChange(clamped);
         }}
       >
-        <NumberField.Group className="flex items-center gap-3">
+        <NumberField.Group
+          aria-labelledby={labelId}
+          className="flex items-center gap-3"
+        >
           <NumberField.Decrement
             tabIndex={0}
             aria-disabled={atMin || undefined}

@@ -524,6 +524,25 @@
  * guard above blocks the OS dark override when the OS prefers dark.
  */
 
+/* Extends a small control's touch area to 44px without changing how it looks.
+   Needs a position on the element, which is not set here so that `absolute`
+   can still replace `relative`. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      min-width: 44px;
+      min-height: 44px;
+      translate: -50% -50%;
+    }
+  }
+}
+
 @layer base {
   html {
     /* Lets the browser theme native UI (scrollbars, form controls,

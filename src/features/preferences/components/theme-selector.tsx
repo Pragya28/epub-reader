@@ -35,7 +35,7 @@ export const ThemeSelector: FC<ThemeSelectorProps> = ({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "rounded-sm py-1.5 text-ui-sm font-semibold transition-colors",
+              "touch-target relative rounded-sm py-1.5 text-ui-sm font-semibold transition-colors",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               active
                 ? "bg-secondary text-secondary-foreground shadow-xs"
