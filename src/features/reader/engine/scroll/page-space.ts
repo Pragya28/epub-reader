@@ -1,3 +1,6 @@
+// Room above and below the book for the reader's header and footer, beyond the
+// 120px in reader-iframe-styles.ts.
+const START_SPACE = "--reader-start-space";
 const END_SPACE = "--reader-end-space";
 
 /**
@@ -13,4 +16,10 @@ export function reserveEndSpace(win: Window, px: number): void {
   const fromEnd = root.scrollHeight - win.innerHeight - win.scrollY;
   root.style.setProperty(END_SPACE, `${px}px`);
   if (fromEnd < 5) win.scrollTo(0, root.scrollHeight);
+}
+
+/** Leaves room above the book for the header. Call before any chapter is
+ * mounted, since it moves the text. */
+export function reserveStartSpace(win: Window, px: number): void {
+  win.document.documentElement.style.setProperty(START_SPACE, `${px}px`);
 }

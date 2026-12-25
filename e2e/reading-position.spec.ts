@@ -107,3 +107,20 @@ test("changing a reading setting keeps the place", async ({ page }) => {
   await page.waitForTimeout(1500);
   expect.soft(await paragraphAtTop(page), "typeface").toBe(reading);
 });
+
+test("an unread book opens at its very start", async ({ page }) => {
+  await importBook(page);
+  const start = () =>
+    page.evaluate(
+      () => document.querySelector("iframe")!.contentWindow!.scrollY,
+    );
+  // Long enough for the first resize, which restores the position.
+  await page.waitForTimeout(2500);
+  expect(await start()).toBe(0);
+  await expect(page.locator("header")).toBeInViewport();
+
+  await page.reload();
+  await expect(page.locator("iframe")).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(2500);
+  expect(await start()).toBe(0);
+});

@@ -45,6 +45,7 @@ export const ReaderScreen: FC = () => {
     remoteProgressAvailable,
     setRemoteProgressAvailable,
     reloadForSyncedProgress,
+    headerRef,
     footerRef,
     footerHeight,
     footerShown,
@@ -148,6 +149,7 @@ export const ReaderScreen: FC = () => {
 
       {/* Header */}
       <header
+        ref={headerRef}
         onFocusCapture={revealChrome}
         className={`folio-header absolute inset-x-0 top-0 z-20 flex items-center justify-between transition-[transform,opacity] duration-300 ease-out ${
           chromeVisible

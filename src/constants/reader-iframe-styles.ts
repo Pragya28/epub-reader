@@ -176,8 +176,10 @@ export const READER_BASE_STYLE = `
        silently rendering near-invisible text in dark mode. */
     background: var(--sep-fade) !important;
     color: var(--sep-text) !important;
-    /* The end space grows to fit the footer, see end-space.ts. */
-    padding: 120px 0 max(120px, var(--reader-end-space, 0px));
+    /* Room for the header and footer, see page-space.ts. !important: a book
+       that resets its own padding would start underneath the header. */
+    padding: max(120px, var(--reader-start-space, 0px)) 0
+      max(120px, var(--reader-end-space, 0px)) !important;
     box-sizing: border-box;
     overflow-wrap: break-word;
   }

@@ -282,11 +282,13 @@ export const ArcFabGroup: FC<ArcFabGroupProps> = ({
             else setOpen(true);
           }}
           disabled={disabled}
+          // Importing disables it, and focus should be here when that ends.
+          focusableWhenDisabled
           aria-label={open ? "Close" : ariaLabel}
           aria-expanded={open}
           style={{ width: mainButtonSize, height: mainButtonSize }}
           className={cn(
-            "relative rounded-2xl shadow-floating opacity-90 hover:opacity-100 disabled:opacity-60 transition-transform duration-150",
+            "relative rounded-2xl shadow-floating opacity-90 hover:opacity-100 aria-disabled:opacity-60 transition-transform duration-150",
             mainButtonClassName,
           )}
         >

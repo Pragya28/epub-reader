@@ -65,10 +65,12 @@ export const ReaderToolbar: FC<ReaderToolbarProps> = ({ onOpenChange }) => {
         }
       />
       {/* Fully transparent backdrop: the point of this sheet is previewing
-          type changes, so the page behind it must stay legible. */}
+          type changes, so the page behind it must stay legible. For the same
+          reason it is short, but on a low screen it still has to fit more than
+          one setting. */}
       <SheetContent
         side="bottom"
-        className="flex flex-col gap-6 overflow-y-auto rounded-t-3xl border-t bg-card p-0 pb-6 data-[side=bottom]:h-[40dvh]"
+        className="flex flex-col gap-6 overflow-y-auto rounded-t-3xl border-t bg-card p-0 pb-6 data-[side=bottom]:h-[max(40dvh,min(85dvh,16rem))]"
         overlayClassName="bg-transparent supports-backdrop-filter:backdrop-blur-none"
         showCloseButton={false}
       >

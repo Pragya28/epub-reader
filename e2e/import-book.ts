@@ -32,8 +32,9 @@ export async function importBook(
   ]);
   await fileChooser.setFiles(path.join(FIXTURES, file));
 
-  // Import success navigates straight into the reader.
+  // Import success navigates straight into the reader. A large book takes a
+  // while when it is the first thing a cold dev server is asked for.
   await expect(page.getByRole("heading", { name: title })).toBeVisible({
-    timeout: 20_000,
+    timeout: 45_000,
   });
 }

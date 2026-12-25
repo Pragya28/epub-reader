@@ -37,7 +37,7 @@ function focusInBook(page: Page) {
 test("links in a book can be seen and followed by keyboard", async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await importBook(page, "valid-book-2.epub", "Moby Dick; Or, The Whale");
   await page.waitForTimeout(1500);
 

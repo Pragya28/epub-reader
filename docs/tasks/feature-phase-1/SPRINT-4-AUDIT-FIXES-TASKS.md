@@ -91,10 +91,12 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 24. ✅ **Fix what the new audit found** — the reader keeps its place when a reading setting changes (`keepPlace` in `scroll-anchor.ts`, guarded by `reading-position.spec.ts`), stepper groups are named, and buttons have 44px touch areas on touch screens.
 25. ✅ **Fix what the wider audit found** — the install banner ends before the + button, error toasts are 5.76:1 in light, page keys respect reduced motion, the reader's loading and error screens are announced, Shift+Space goes back, and the toast action has a 44px touch area. The unused swipe code is gone.
 26. ✅ **Fix the reader findings** — links are underlined in every book, the Back button sits above the footer, the end of a series book leaves room for "Next book", and focus follows links, notes and Back. `reader-links.spec.ts` guards all four.
+27. ✅ **Fix the special conditions** — high-contrast mode shows state and focus, the reading preferences and Settings fit a phone held sideways, a failed import keeps focus, and the reader's header leaves the start of a book clear. `special-conditions.spec.ts` guards these.
+    - Found on the way: a book's own stylesheet could cancel the reader's top and bottom space, and some books opened a little way in and moved further on each reopening. Both are fixed; `reading-position.spec.ts` guards the second.
 
 ### Done Criteria
 
-🟡 Of the findings this list covers, only the recorded Library zoom exception is left, and it needs task 22. `docs/AUDIT_REPORT.md` holds the audit after task 26, with findings for special conditions only.
+🟡 Of the findings this list covers, only the recorded Library zoom exception is left, and it needs task 22. `docs/AUDIT_REPORT.md` describes the app before task 27.
 
 ---
 

@@ -26,6 +26,8 @@ These are enforceable now; `#27` and any future audit validate against them.
 
 **Focus (2.4.7, 2.4.11, 2.4.13).** Every interactive control shows a visible focus ring — `focus-visible:ring` on the shared primitives, never `outline-none` without a replacement. A focused control must not be covered or displaced by sliding chrome: scroll-hidden headers and footers stay in the tab order, so focus entering them reveals them (`reveal` in `use-chrome-visibility.ts`, wired via `onFocusCapture` on the library header and the reader's header and footer). _(Shipped 2026-08-07.)_
 
+**High contrast.** Browsers drop background colours and shadows for Windows contrast themes. The `forced-colors` block in `index.css` gives focus, the current choice, switches and progress bars system colours. A new control that shows state by background alone needs an entry there. _(Shipped.)_
+
 **Control boundaries (1.4.11).** `--input` marks every interactive boundary and clears 3:1 against page, card, and surface-high in both themes; `--border`/`--divider` are decorative and deliberately soft. See DESIGN.md's Boundary vs Decoration Rule. _(Shipped 2026-08-07, guarded by `src/__tests__/token-contrast.test.ts`.)_
 
 **Motion (2.3.3).** `prefers-reduced-motion: reduce` collapses transitions and animations to 1ms globally (`index.css`), keeping final state and color feedback intact. No separate user-facing motion toggle — the OS setting is the single source. _(Shipped.)_

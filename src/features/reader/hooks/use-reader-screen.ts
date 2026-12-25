@@ -18,7 +18,7 @@ import {
 } from "../utils/reading-progress-channel";
 import { useReaderEngine } from "./use-reader-engine";
 import { isBookFinished } from "../utils/is-book-finished";
-import { reserveEndSpace } from "../engine/scroll/end-space";
+import { reserveEndSpace } from "../engine/scroll/page-space";
 import { useWakeLock } from "./use-wake-lock";
 import { useChromeVisibility } from "@/shared/hooks/use-chrome-visibility";
 
@@ -294,6 +294,12 @@ export function useReaderScreen() {
     notifyActivity();
   }, [toggleChrome, notifyActivity]);
 
+  const headerRef = useRef<HTMLElement>(null);
+  const getHeaderHeight = useCallback(
+    () => headerRef.current?.offsetHeight ?? 0,
+    [],
+  );
+
   const { jumpBack } = useReaderEngine({
     iframeRef,
     parsedBook,
@@ -304,6 +310,7 @@ export function useReaderScreen() {
     onExternalLink: handleExternalLink,
     onScrollPosition: handleReaderScroll,
     onContentTap: handleReaderTap,
+    getHeaderHeight,
   });
 
   const focusExternalLink = () =>
@@ -369,6 +376,7 @@ export function useReaderScreen() {
     setRemoteProgressAvailable,
     reloadForSyncedProgress: () => window.location.reload(),
 
+    headerRef,
     footerRef,
     footerHeight,
     footerShown,

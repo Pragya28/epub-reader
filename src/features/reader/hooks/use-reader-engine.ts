@@ -12,6 +12,7 @@ import {
   invalidateChapterSections,
 } from "../engine/scroll/get-chapter-sections";
 import { detectVisibleChapter } from "../engine/scroll/detect-visible-chapter";
+import { reserveStartSpace } from "../engine/scroll/page-space";
 import { keepPlace, resolveScrollAnchor } from "../engine/scroll/scroll-anchor";
 import { maintainChapterWindow } from "../engine/windowing/chapter-window";
 import { highlightWordInSection } from "../engine/scroll/highlight-match";
@@ -56,6 +57,8 @@ interface UseReaderEngineProps {
   onScrollPosition?: (scrollY: number) => void;
   /** Called on a plain tap on the reading content (not a link, image, or text selection). */
   onContentTap?: () => void;
+  /** Height of the header that overlaps the start of the book. */
+  getHeaderHeight?: () => number;
 }
 
 export function useReaderEngine({
@@ -68,6 +71,7 @@ export function useReaderEngine({
   onExternalLink,
   onScrollPosition,
   onContentTap,
+  getHeaderHeight,
 }: UseReaderEngineProps) {
   const chapterLoader = useMemo(() => new ChapterLoader(), []);
   const chapterWordOffsets = useMemo(
@@ -194,6 +198,7 @@ export function useReaderEngine({
         iframeDoc,
         selectEffectiveReaderPreferences(preferencesStore.getState()),
       );
+      if (getHeaderHeight) reserveStartSpace(win, getHeaderHeight() + 24);
 
       const unsubscribePreferences = preferencesStore.subscribe((state) =>
         keepPlace(win, () =>
@@ -491,9 +496,15 @@ export function useReaderEngine({
           : null;
 
         const sectionHeight = section.scrollHeight || section.offsetHeight || 0;
-        const targetY = anchorEl
+        let targetY = anchorEl
           ? win.scrollY + anchorEl.getBoundingClientRect().top
           : section.offsetTop + progress.scrollFraction * sectionHeight;
+        // At a chapter's start the anchor is its first text, which can be well
+        // below a title image. Going there would skip what is above it, a
+        // little more on every reopening.
+        if (progress.scrollFraction === 0) {
+          targetY = progress.chapterIndex === 0 ? 0 : section.offsetTop;
+        }
 
         logger.info("restoring saved reading position", {
           chapterIndex: progress.chapterIndex,
@@ -884,6 +895,7 @@ export function useReaderEngine({
     onExternalLink,
     onScrollPosition,
     onContentTap,
+    getHeaderHeight,
   ]);
 
   return { jumpBack };

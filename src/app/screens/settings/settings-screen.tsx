@@ -155,7 +155,8 @@ export const SettingsScreen: FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="folio-header sticky top-0 z-50">
+      {/* Scrolls away on a low screen, where it would take a quarter of it. */}
+      <header className="folio-header sticky top-0 z-50 [@media(max-height:500px)]:static">
         <div className="mx-auto flex max-w-2xl flex-col gap-2">
           <Link
             to={ROUTES.LIBRARY}
