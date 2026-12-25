@@ -145,7 +145,7 @@ Each has a default that applies unless you say otherwise.
 # Deferred / Out of Scope
 
 - **Two-device browser test and full failure-path verification** — Sprint 5 Days 1–2.
-- **Documentation updates** — Sprint 5 Day 3. Includes `.agents/context/PRODUCT.md`, which still says there is no backend and nothing is ever uploaded.
+- **Documentation updates** — Sprint 5 Day 3. `.agents/context/PRODUCT.md` already covers sync.
 - **Turning sync off, or removing a device, from the app** — not in the phase's UX spec.
 - **Regenerating the encryption key** — for a leaked key. Needs a server endpoint to replace the registration proof, and a way to remove devices, to be useful.
 - **Lost `setup` response** — leaves a user no device holds. If it happens to the first user, setup then asks for an invite nobody can create, and the database needs a manual fix.
