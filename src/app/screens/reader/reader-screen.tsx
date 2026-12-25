@@ -55,7 +55,9 @@ export const ReaderScreen: FC = () => {
     retryLoad,
   } = useReaderScreen();
 
-  useDocumentTitle(readerDocument?.book.title);
+  useDocumentTitle(
+    readerDocument?.book.title ?? (error ? "Error loading book" : null),
+  );
 
   if (isLoading) {
     const { palette, OrnamentComponent } = bookId
@@ -63,7 +65,7 @@ export const ReaderScreen: FC = () => {
       : { palette: undefined, OrnamentComponent: undefined };
 
     return (
-      <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-background text-foreground">
+      <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-background text-foreground">
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -96,17 +98,21 @@ export const ReaderScreen: FC = () => {
           </div>
         )}
 
-        <p className="text-ui-sm text-muted-foreground">Loading reader...</p>
-      </div>
+        <p role="status" className="text-ui-sm text-muted-foreground">
+          Loading reader...
+        </p>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-background text-foreground">
+      <main className="flex h-dvh items-center justify-center bg-background text-foreground">
         <div className="flex flex-col items-center gap-4 text-center">
-          <p className="font-semibold">Error loading book</p>
-          <p className="text-muted-foreground text-ui">{error}</p>
+          <div role="alert" className="flex flex-col items-center gap-4">
+            <h1 className="font-semibold">Error loading book</h1>
+            <p className="text-muted-foreground text-ui">{error}</p>
+          </div>
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={retryLoad}>
@@ -115,7 +121,7 @@ export const ReaderScreen: FC = () => {
             <Button onClick={goToLibrary}>Back to library</Button>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 

@@ -1415,7 +1415,7 @@ describe("useReaderEngine", () => {
     });
   });
 
-  describe("keyboard and swipe navigation", () => {
+  describe("keyboard navigation", () => {
     const setupWithSections = async () => {
       const sections = Array.from({ length: 3 }, (_, i) => {
         const section = mockIframeDoc.createElement("section");
@@ -1473,116 +1473,46 @@ describe("useReaderEngine", () => {
       }
     });
 
-    it("calls onSwipeChapter(1) on a leftward swipe", async () => {
+    it("scrolls backward on Shift+Space", async () => {
       await setupWithSections();
-      const onSwipeChapter = vi.fn();
-
       renderHook(() =>
-        useReaderEngine({
-          iframeRef,
-          parsedBook: mockParsedBook,
-          onSwipeChapter,
-        }),
+        useReaderEngine({ iframeRef, parsedBook: mockParsedBook }),
       );
-
       await new Promise((resolve) => setTimeout(resolve, 50));
 
+      const mockWin = iframeRef.current?.contentWindow as any;
+      mockWin.scrollBy.mockClear();
       mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchstart", {
-          touches: [{ clientX: 300, clientY: 100 } as Touch],
-        }),
+        new KeyboardEvent("keydown", { key: " ", shiftKey: true }),
       );
-      mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchend", {
-          changedTouches: [{ clientX: 200, clientY: 100 } as Touch],
-        }),
-      );
-
-      expect(onSwipeChapter).toHaveBeenCalledWith(1);
+      expect(mockWin.scrollBy.mock.calls[0][0].top).toBeLessThan(0);
     });
 
-    it("calls onSwipeChapter(-1) on a rightward swipe", async () => {
+    it("jumps instead of sliding when reduced motion is on", async () => {
       await setupWithSections();
-      const onSwipeChapter = vi.fn();
-
       renderHook(() =>
-        useReaderEngine({
-          iframeRef,
-          parsedBook: mockParsedBook,
-          onSwipeChapter,
-        }),
+        useReaderEngine({ iframeRef, parsedBook: mockParsedBook }),
       );
-
       await new Promise((resolve) => setTimeout(resolve, 50));
 
-      mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchstart", {
-          touches: [{ clientX: 100, clientY: 100 } as Touch],
-        }),
-      );
-      mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchend", {
-          changedTouches: [{ clientX: 250, clientY: 100 } as Touch],
-        }),
-      );
+      const mockWin = iframeRef.current?.contentWindow as any;
+      const press = () => {
+        mockWin.scrollBy.mockClear();
+        mockIframeDoc.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "PageDown" }),
+        );
+        return mockWin.scrollBy.mock.calls[0][0].behavior;
+      };
+      expect(press()).toBe("smooth");
 
-      expect(onSwipeChapter).toHaveBeenCalledWith(-1);
-    });
-
-    it("ignores a short swipe below the distance threshold", async () => {
-      await setupWithSections();
-      const onSwipeChapter = vi.fn();
-
-      renderHook(() =>
-        useReaderEngine({
-          iframeRef,
-          parsedBook: mockParsedBook,
-          onSwipeChapter,
-        }),
-      );
-
-      await new Promise((resolve) => setTimeout(resolve, 50));
-
-      mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchstart", {
-          touches: [{ clientX: 100, clientY: 100 } as Touch],
-        }),
-      );
-      mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchend", {
-          changedTouches: [{ clientX: 120, clientY: 100 } as Touch],
-        }),
-      );
-
-      expect(onSwipeChapter).not.toHaveBeenCalled();
-    });
-
-    it("ignores a diagonal drag with too much vertical drift", async () => {
-      await setupWithSections();
-      const onSwipeChapter = vi.fn();
-
-      renderHook(() =>
-        useReaderEngine({
-          iframeRef,
-          parsedBook: mockParsedBook,
-          onSwipeChapter,
-        }),
-      );
-
-      await new Promise((resolve) => setTimeout(resolve, 50));
-
-      mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchstart", {
-          touches: [{ clientX: 100, clientY: 100 } as Touch],
-        }),
-      );
-      mockIframeDoc.dispatchEvent(
-        new TouchEvent("touchend", {
-          changedTouches: [{ clientX: 250, clientY: 300 } as Touch],
-        }),
-      );
-
-      expect(onSwipeChapter).not.toHaveBeenCalled();
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+      }));
+      try {
+        expect(press()).toBe("auto");
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 

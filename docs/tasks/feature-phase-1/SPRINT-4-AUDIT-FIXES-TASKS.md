@@ -89,10 +89,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 22. ❌ **Check on real phones** — system text size on Android and iPhone, in the browser and as an installed app; pinch on Library, Search and Settings. Needs you, since the system setting can't be tested here.
 23. ✅ **Re-run `/impeccable audit`** — same scope, 17/20 with no P0 or P1. `docs/AUDIT_REPORT.md` holds the new report.
 24. ✅ **Fix what the new audit found** — the reader keeps its place when a reading setting changes (`keepPlace` in `scroll-anchor.ts`, guarded by `reading-position.spec.ts`), stepper groups are named, and buttons have 44px touch areas on touch screens.
+25. ✅ **Fix what the wider audit found** — the install banner ends before the + button, error toasts are 5.76:1 in light, page keys respect reduced motion, the reader's loading and error screens are announced, Shift+Space goes back, and the toast action has a 44px touch area. The unused swipe code is gone.
 
 ### Done Criteria
 
-🟡 The recorded Library zoom exception is the only finding left, and it needs task 22.
+🟡 Of the findings this list covers, only the recorded Library zoom exception is left, and it needs task 22. `docs/AUDIT_REPORT.md` describes the app before task 25.
 
 ---
 

@@ -52,8 +52,6 @@ interface UseReaderEngineProps {
   searchJump?: { chapterIndex: number; word: string };
   /** Called when the reader taps an external link — caller handles confirmation UI. */
   onExternalLink?: (href: string) => void;
-  /** Called on a horizontal swipe gesture; direction is 1 (forward) or -1 (back). */
-  onSwipeChapter?: (direction: 1 | -1) => void;
   /** Called with raw scrollY on every scroll of the reading content, for chrome show/hide. */
   onScrollPosition?: (scrollY: number) => void;
   /** Called on a plain tap on the reading content (not a link, image, or text selection). */
@@ -68,7 +66,6 @@ export function useReaderEngine({
   initialProgress,
   searchJump,
   onExternalLink,
-  onSwipeChapter,
   onScrollPosition,
   onContentTap,
 }: UseReaderEngineProps) {
@@ -648,45 +645,28 @@ export function useReaderEngine({
 
       // PgUp/PgDn/arrow keys scroll by ~90% of the viewport (a full page would
       // hide the last line the user was reading; 10% overlap keeps context).
+      // Shift+Space goes back, as in any browser. An explicit "smooth" ignores
+      // the reduced-motion rule in CSS, so that is checked here.
       const onKeyDown = (e: KeyboardEvent) => {
+        const forward =
+          e.key === "PageDown" ||
+          e.key === "ArrowDown" ||
+          (e.key === " " && !e.shiftKey);
+        const back =
+          e.key === "PageUp" ||
+          e.key === "ArrowUp" ||
+          (e.key === " " && e.shiftKey);
+        if (!forward && !back) return;
+
+        e.preventDefault();
         const step = win.innerHeight * 0.9;
-
-        if (e.key === "PageDown" || e.key === "ArrowDown" || e.key === " ") {
-          e.preventDefault();
-          win.scrollBy({ top: step, behavior: "smooth" });
-        } else if (e.key === "PageUp" || e.key === "ArrowUp") {
-          e.preventDefault();
-          win.scrollBy({ top: -step, behavior: "smooth" });
-        }
-      };
-
-      const SWIPE_MIN_DISTANCE_PX = 60;
-      const SWIPE_MAX_VERTICAL_DRIFT_PX = 50;
-      let touchStartX = 0;
-      let touchStartY = 0;
-
-      const onTouchStart = (e: TouchEvent) => {
-        const touch = e.touches[0];
-        if (!touch) return;
-        touchStartX = touch.clientX;
-        touchStartY = touch.clientY;
-      };
-
-      const onTouchEnd = (e: TouchEvent) => {
-        const touch = e.changedTouches[0];
-        if (!touch) return;
-
-        const deltaX = touch.clientX - touchStartX;
-        const deltaY = touch.clientY - touchStartY;
-
-        if (
-          Math.abs(deltaX) < SWIPE_MIN_DISTANCE_PX ||
-          Math.abs(deltaY) > SWIPE_MAX_VERTICAL_DRIFT_PX
-        ) {
-          return;
-        }
-
-        onSwipeChapter?.(deltaX < 0 ? 1 : -1);
+        const reduceMotion = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        win.scrollBy({
+          top: forward ? step : -step,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
       };
 
       let resizeTimeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -770,10 +750,6 @@ export function useReaderEngine({
         win.addEventListener("scroll", onScroll, { passive: true });
         iframeDoc.addEventListener("click", onLinkClick);
         iframeDoc.addEventListener("keydown", onKeyDown);
-        iframeDoc.addEventListener("touchstart", onTouchStart, {
-          passive: true,
-        });
-        iframeDoc.addEventListener("touchend", onTouchEnd, { passive: true });
 
         if (!restoredInitialPosition && searchJump) {
           restoredInitialPosition = true;
@@ -812,8 +788,6 @@ export function useReaderEngine({
         win.removeEventListener("scroll", onScroll);
         iframeDoc.removeEventListener("click", onLinkClick);
         iframeDoc.removeEventListener("keydown", onKeyDown);
-        iframeDoc.removeEventListener("touchstart", onTouchStart);
-        iframeDoc.removeEventListener("touchend", onTouchEnd);
         win.removeEventListener("resize", handleResize);
         window.removeEventListener("orientationchange", handleResize);
         if (resizeTimeoutId) clearTimeout(resizeTimeoutId);
@@ -895,7 +869,6 @@ export function useReaderEngine({
     initialProgress,
     searchJump,
     onExternalLink,
-    onSwipeChapter,
     onScrollPosition,
     onContentTap,
   ]);

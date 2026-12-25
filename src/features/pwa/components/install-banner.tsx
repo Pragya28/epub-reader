@@ -12,7 +12,8 @@ import { useInstallPrompt } from "../hooks/use-install-prompt";
  * Dismissible "install this app" prompt. Shown only after the user's first
  * import (`firstImportDone`) so it lands at a moment they're invested, and
  * never again once dismissed or installed. Styled as a floating paper object
- * like ContinueReadingBanner (`bg-popover` + `--shadow-floating`).
+ * like ContinueReadingBanner (`bg-popover` + `--shadow-floating`), and like it
+ * ends before the library's + button, which would cover the dismiss button.
  */
 export const InstallBanner: FC = () => {
   const firstImportDone = pwaStore((s) => s.firstImportDone);
@@ -24,7 +25,7 @@ export const InstallBanner: FC = () => {
   }
 
   return (
-    <div className="fixed inset-x-2 bottom-5 z-40 flex items-center gap-3 rounded-xl bg-popover px-3 py-2.5 text-popover-foreground shadow-(--shadow-floating) ring-1 ring-foreground/10">
+    <div className="fixed right-[60px] bottom-5 left-2 z-40 flex items-center gap-3 rounded-xl bg-popover px-3 py-2.5 text-popover-foreground shadow-(--shadow-floating) ring-1 ring-foreground/10">
       <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-popover-foreground/10">
         {showIosHint ? (
           <ShareNetworkIcon size={18} />

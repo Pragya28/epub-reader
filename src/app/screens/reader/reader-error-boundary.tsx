@@ -16,12 +16,13 @@ export const ReaderErrorBoundary: FC<ReaderErrorBoundaryProps> = ({
   return (
     <ErrorBoundary
       fallback={(error, reset) => (
-        <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
-          <p className="font-semibold">This book couldn't be displayed</p>
-
-          <p className="max-w-sm text-ui text-muted-foreground">
-            {error.message}
-          </p>
+        <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
+          <div role="alert" className="flex flex-col items-center gap-4">
+            <h1 className="font-semibold">This book couldn't be displayed</h1>
+            <p className="max-w-sm text-ui text-muted-foreground">
+              {error.message}
+            </p>
+          </div>
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={reset}>
@@ -31,7 +32,7 @@ export const ReaderErrorBoundary: FC<ReaderErrorBoundaryProps> = ({
               Back to library
             </Button>
           </div>
-        </div>
+        </main>
       )}
     >
       {children}

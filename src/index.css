@@ -676,10 +676,11 @@
   }
 }
 
-/* Sonner's own success text is 4.26:1 on its light background; this is above
-   the 4.5:1 minimum. The extra class outranks its stylesheet. */
+/* Sonner's own text is 4.26:1 (success) and 4.35:1 (error) on its light
+   backgrounds; these are above the 4.5:1 minimum. The extra class outranks its stylesheet. */
 .toaster[data-sonner-toaster][data-sonner-theme="light"] {
   --success-text: hsl(140 100% 23%);
+  --error-text: hsl(0 100% 38%);
 }
 
 /* Sonner's own size is 13px, which ignores the text size setting. */
