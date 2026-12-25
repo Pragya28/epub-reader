@@ -12,7 +12,7 @@ import {
   invalidateChapterSections,
 } from "../engine/scroll/get-chapter-sections";
 import { detectVisibleChapter } from "../engine/scroll/detect-visible-chapter";
-import { resolveScrollAnchor } from "../engine/scroll/scroll-anchor";
+import { keepPlace, resolveScrollAnchor } from "../engine/scroll/scroll-anchor";
 import { maintainChapterWindow } from "../engine/windowing/chapter-window";
 import { highlightWordInSection } from "../engine/scroll/highlight-match";
 import {
@@ -189,9 +189,11 @@ export function useReaderEngine({
       );
 
       const unsubscribePreferences = preferencesStore.subscribe((state) =>
-        applyReaderPreferences(
-          iframeDoc,
-          selectEffectiveReaderPreferences(state),
+        keepPlace(win, () =>
+          applyReaderPreferences(
+            iframeDoc,
+            selectEffectiveReaderPreferences(state),
+          ),
         ),
       );
       preferenceCleanup = unsubscribePreferences;

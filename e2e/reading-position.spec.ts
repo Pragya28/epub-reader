@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { importBook } from "./import-book";
 
@@ -24,12 +24,18 @@ function savedChapter(): Promise<number | undefined> {
   });
 }
 
-// Needs a real browser: a column width that changes when the font arrives (one
-// set in `ch`) stops the browser from holding the scroll position, and the
-// book reopens hundreds of pixels away.
-test("a reopened book is where it was left", async ({ page }) => {
-  // Mostly waiting; close to the default 30s on a fast machine.
-  test.setTimeout(90_000);
+// The first paragraph on screen, which is what a saved position records.
+function paragraphAtTop(page: Page): Promise<string | undefined> {
+  return page.evaluate(() => {
+    const book = document.querySelector("iframe")!.contentDocument!;
+    return [...book.querySelectorAll("p")].find(
+      (p) => p.getBoundingClientRect().bottom > 1,
+    )?.innerText;
+  });
+}
+
+/** Opens a book partway into its fourth chapter. */
+async function readIntoBook(page: Page): Promise<string> {
   await importBook(page, "valid-book-2.epub", "Moby Dick; Or, The Whale");
   await page.waitForTimeout(1000);
   for (let i = 0; i < 3; i++) {
@@ -42,20 +48,25 @@ test("a reopened book is where it was left", async ({ page }) => {
   await page.evaluate(() =>
     document.querySelector("iframe")!.contentWindow!.scrollBy(0, 900),
   );
+  await page.waitForTimeout(500);
+  const text = await paragraphAtTop(page);
+  expect(text).toBeTruthy();
+  return text!;
+}
+
+// These need a real browser, since jsdom has no layout or scrolling.
+
+// A column width that changes when the font arrives (one set in `ch`) stops
+// the browser from holding the scroll position, and the book reopens hundreds
+// of pixels away.
+test("a reopened book is where it was left", async ({ page }) => {
+  // Mostly waiting; close to the default 30s on a fast machine.
+  test.setTimeout(90_000);
+  const left = await readIntoBook(page);
   // The save follows a while after the last scroll.
   await expect
     .poll(() => page.evaluate(savedChapter), { timeout: 20_000 })
     .toBe(3);
-  // The first paragraph on screen, which is what a saved position records.
-  const left = await page.evaluate(
-    () =>
-      [
-        ...document
-          .querySelector("iframe")!
-          .contentDocument!.querySelectorAll("p"),
-      ].find((p) => p.getBoundingClientRect().bottom > 1)?.innerText,
-  );
-  expect(left).toBeTruthy();
 
   await page.reload();
   await expect(page.locator("iframe")).toBeVisible({ timeout: 20_000 });
@@ -68,4 +79,31 @@ test("a reopened book is where it was left", async ({ page }) => {
       ?.getBoundingClientRect().top;
   }, left);
   expect(Math.abs(top ?? Infinity)).toBeLessThan(TOLERANCE_PX);
+});
+
+test("changing a reading setting keeps the place", async ({ page }) => {
+  test.setTimeout(90_000);
+  const reading = await readIntoBook(page);
+  await page
+    .getByRole("button", { name: "Reading preferences" })
+    .dispatchEvent("click");
+
+  for (const change of [
+    "Increase font size",
+    "Increase line height",
+    "Increase margins",
+    "Increase paragraph spacing",
+    "Decrease font size",
+  ]) {
+    const button = page.getByRole("button", { name: change });
+    await button.click();
+    await button.click();
+    await page.waitForTimeout(400);
+    expect.soft(await paragraphAtTop(page), change).toBe(reading);
+  }
+
+  await page.getByRole("radio", { name: "Atkinson Hyperlegible" }).click();
+  // Long enough for the new font to load.
+  await page.waitForTimeout(1500);
+  expect.soft(await paragraphAtTop(page), "typeface").toBe(reading);
 });
