@@ -85,6 +85,8 @@ Don't re-export one module's functions through another for convenience (e.g. `se
 
 One row per unique word **per chapter**, not per occurrence — this keeps the index far smaller (~0.21 rows per word of book text) but means occurrence frequency isn't recoverable, which is why ranking counts _distinct query words matched_ rather than term frequency. Changing that is a schema change, not a scoring tweak.
 
+`putIndexEntries()` writes in batches, so other database work such as saving the reading position gets through while a long book is indexed. An empty-word marker row exists until the last batch is in; `hasIndex()` treats a marked index as missing, and a build whose marker is gone (book deleted, newer build started) stops.
+
 Index lifecycle: built on import, deleted on book removal, and lazily backfilled by `searchLibrary()` for books that predate the feature. **Index failures must never fail the thing around them** — `importBook()` persists the book before indexing, and one unindexable book must not abort a backfill or a search; the lazy backfill retries. Metadata search needs no index and must never be blocked behind one.
 
 ### Series & Collections (grouping)
