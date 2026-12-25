@@ -94,7 +94,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ### Done Criteria
 
-🟡 Of the findings this list covers, only the recorded Library zoom exception is left, and it needs task 22. `docs/AUDIT_REPORT.md` describes the app before task 26.
+🟡 Of the findings this list covers, only the recorded Library zoom exception is left, and it needs task 22. `docs/AUDIT_REPORT.md` holds the audit after task 26, with findings for special conditions only.
 
 ---
 
