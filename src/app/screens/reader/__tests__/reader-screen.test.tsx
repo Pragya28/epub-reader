@@ -31,6 +31,18 @@ vi.mock("@/features/reader/actions/jump-to-toc-item", () => ({
   jumpToTocItem: (...args: unknown[]) => jumpToTocItemMock(...args),
 }));
 
+// jsdom has no layout, so nothing ever resizes.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+// Base UI's scroll area asks for these once it finds a ResizeObserver.
+Element.prototype.getAnimations ??= () => [];
+
 function renderReaderScreen(bookId = "book-1") {
   return render(
     <MemoryRouter initialEntries={[`/reader/${bookId}`]}>
@@ -88,7 +100,7 @@ describe("ReaderScreen", () => {
 
     renderReaderScreen();
 
-    expect(screen.getByText("Loading reader...")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading reader...");
   });
 
   it("shows the error panel with retry and back-to-library actions", async () => {
@@ -96,8 +108,11 @@ describe("ReaderScreen", () => {
 
     renderReaderScreen();
 
-    expect(screen.getByText("Error loading book")).toBeInTheDocument();
-    expect(screen.getByText("Something bad")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Error loading book" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Something bad");
+    expect(document.title).toBe("Error loading book · Librune");
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Try again" }));

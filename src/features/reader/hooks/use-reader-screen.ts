@@ -18,6 +18,7 @@ import {
 } from "../utils/reading-progress-channel";
 import { useReaderEngine } from "./use-reader-engine";
 import { isBookFinished } from "../utils/is-book-finished";
+import { reserveEndSpace } from "../engine/scroll/page-space";
 import { useWakeLock } from "./use-wake-lock";
 import { useChromeVisibility } from "@/shared/hooks/use-chrome-visibility";
 
@@ -263,8 +264,11 @@ export function useReaderScreen() {
     reveal: revealChrome,
   } = useChromeVisibility();
 
+  const externalLinkRef = useRef<HTMLElement | null>(null);
+
   const handleExternalLink = useCallback(
-    (href: string) => {
+    (href: string, link: HTMLElement) => {
+      externalLinkRef.current = link;
       setChromeOverlay(true);
       setPendingExternalHref(href);
     },
@@ -290,6 +294,12 @@ export function useReaderScreen() {
     notifyActivity();
   }, [toggleChrome, notifyActivity]);
 
+  const headerRef = useRef<HTMLElement>(null);
+  const getHeaderHeight = useCallback(
+    () => headerRef.current?.offsetHeight ?? 0,
+    [],
+  );
+
   const { jumpBack } = useReaderEngine({
     iframeRef,
     parsedBook,
@@ -300,7 +310,32 @@ export function useReaderScreen() {
     onExternalLink: handleExternalLink,
     onScrollPosition: handleReaderScroll,
     onContentTap: handleReaderTap,
+    getHeaderHeight,
   });
+
+  const focusExternalLink = () =>
+    externalLinkRef.current?.focus({ preventScroll: true });
+
+  // Pinned while a next book is offered, see the footer in reader-screen.tsx.
+  const footerShown = chromeVisible || nextBook !== null;
+  const [footer, footerRef] = useState<HTMLElement | null>(null);
+  const [footerHeight, setFooterHeight] = useState(0);
+
+  useEffect(() => {
+    if (!footer) return;
+    const observer = new ResizeObserver(() =>
+      setFooterHeight(footer.offsetHeight),
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [footer]);
+
+  useEffect(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (nextBook && footerHeight && win) {
+      reserveEndSpace(win, footerHeight + 24);
+    }
+  }, [nextBook, footerHeight]);
 
   const confirmExternalLink = () => {
     if (!pendingExternalHref) return;
@@ -333,6 +368,7 @@ export function useReaderScreen() {
     pendingExternalHref,
     setPendingExternalHref,
     confirmExternalLink,
+    focusExternalLink,
 
     openInAnotherTab,
     setOpenInAnotherTab,
@@ -340,6 +376,10 @@ export function useReaderScreen() {
     setRemoteProgressAvailable,
     reloadForSyncedProgress: () => window.location.reload(),
 
+    headerRef,
+    footerRef,
+    footerHeight,
+    footerShown,
     chromeVisible,
     setChromeOverlay,
     revealChrome,

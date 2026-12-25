@@ -20,23 +20,42 @@
 const ANCHOR_CANDIDATE_SELECTOR =
   "p, h1, h2, h3, h4, h5, h6, li, blockquote, td, pre, figcaption";
 
+/** The first "content block" that isn't yet fully scrolled past the top of the
+ * viewport. */
+function findBlockAtTop(root: HTMLElement): HTMLElement | null {
+  for (const candidate of root.querySelectorAll<HTMLElement>(
+    ANCHOR_CANDIDATE_SELECTOR,
+  )) {
+    if (candidate.getBoundingClientRect().bottom > 0) return candidate;
+  }
+  return null;
+}
+
 /**
- * Finds the first "content block" element that isn't yet fully scrolled
- * past the top of the viewport, and records its position as a path of
+ * Runs a change that reflows the book, then scrolls so the same part of the
+ * same block is at the top. Browsers don't do this themselves when the change
+ * is to a size or a margin.
+ */
+export function keepPlace(win: Window, change: () => void): void {
+  const block = findBlockAtTop(win.document.body);
+  const before = block?.getBoundingClientRect();
+  change();
+  if (!block || !before) return;
+
+  const after = block.getBoundingClientRect();
+  // Partway through a block, keep the same fraction of it above the top.
+  const top =
+    before.top < 0 ? (before.top / before.height) * after.height : before.top;
+  const delta = after.top - top;
+  if (Math.abs(delta) >= 1) win.scrollBy(0, delta);
+}
+
+/**
+ * Finds the block at the top of the viewport and records its position as a path of
  * child indices from `section` down to that element.
  */
 export function computeScrollAnchor(section: HTMLElement): number[] | null {
-  const candidates = section.querySelectorAll(ANCHOR_CANDIDATE_SELECTOR);
-
-  let target: Element | null = null;
-
-  for (const candidate of candidates) {
-    if (candidate.getBoundingClientRect().bottom > 0) {
-      target = candidate;
-      break;
-    }
-  }
-
+  const target = findBlockAtTop(section);
   if (!target) return null;
 
   const path: number[] = [];

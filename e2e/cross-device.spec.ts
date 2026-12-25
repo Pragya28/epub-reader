@@ -108,7 +108,7 @@ test("import, read, search, and organize a book", async ({ page }) => {
   // open, so the Shelves tab is unreachable until it's dismissed.
   await page.keyboard.press("Escape");
 
-  await page.getByRole("tab", { name: "Shelves" }).click();
+  await page.getByRole("link", { name: "Shelves" }).click();
   await expect(page.getByText(collectionName)).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

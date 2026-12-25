@@ -64,7 +64,6 @@ const SyncForm: FC<{
           size="sm"
           disabled={blocked}
           focusableWhenDisabled
-          className="aria-disabled:opacity-50"
         >
           {inProgress && (
             <SpinnerIcon

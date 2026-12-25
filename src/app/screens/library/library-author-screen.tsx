@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 
 import { ROUTES } from "@/utils/routes";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { BookCount } from "@/features/library/components/book-count";
 import { BookGrid } from "@/features/library/components/book-grid";
 import { FilterSheet } from "@/features/library/components/filter-sheet";
 import { SortFilterButton } from "@/features/library/components/sort-filter-button";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import { useAuthorScreen } from "@/features/library/hooks/use-author-screen";
 import {
   buildLibraryFilterSections,
@@ -32,20 +33,21 @@ export const LibraryAuthorScreen: FC = () => {
     languages,
   } = useAuthorScreen();
 
+  useDocumentTitle(author);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="folio-header sticky top-0 z-50 flex items-center gap-1 px-5">
-        <Button
-          variant="ghost"
-          size="icon"
+      <header className="folio-header sticky top-0 z-50 flex items-center gap-1 px-5 pointer-coarse:gap-3">
+        <Link
+          to={ROUTES.LIBRARY}
           aria-label="Back to library"
-          render={<Link to={ROUTES.LIBRARY} />}
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
         >
           <CaretLeftIcon weight="light" className="size-6" />
-        </Button>
-        <span className="section-title font-semibold text-foreground mr-auto truncate">
+        </Link>
+        <h1 className="section-title font-semibold text-foreground mr-auto truncate">
           {author}
-        </span>
+        </h1>
         <SortFilterButton
           isFiltering={isFiltering}
           onClick={() => setFilterOpen(true)}

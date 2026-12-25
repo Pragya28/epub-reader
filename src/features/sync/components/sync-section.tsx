@@ -1,4 +1,4 @@
-import { useState, type FC, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FC, type ReactNode } from "react";
 import {
   ArrowsClockwiseIcon,
   CopyIcon,
@@ -76,6 +76,28 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
   } | null>(null);
   const [invite, setInvite] = useState<Invite | null>(null);
 
+  // Moving between these replaces the control that had focus. Without this the
+  // keyboard position falls back to the top of the page.
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const view = `${form} ${status} ${shownKey !== null}`;
+  const lastView = useRef(view);
+  useEffect(() => {
+    if (lastView.current === view) return;
+    lastView.current = view;
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === document.body) {
+        sectionRef.current?.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view]);
+  const section = {
+    ref: sectionRef,
+    role: "group",
+    "aria-label": "Sync",
+    tabIndex: -1,
+  };
+
   const handleFailure = (error: unknown) => {
     reportFailure(error);
     if (syncFailureOf(error) === "rejoin") setForm("join");
@@ -129,7 +151,10 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
 
   if (form === "join" || (form === "invite" && status === "unregistered")) {
     return (
-      <div className="rounded-sm border border-border bg-card">
+      <div
+        {...section}
+        className="rounded-sm border border-border bg-card outline-none"
+      >
         {form === "join" ? (
           <JoinForm userId={userId} onJoined={closeForm} onCancel={closeForm} />
         ) : (
@@ -150,7 +175,10 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
   );
 
   return (
-    <div className="flex flex-col divide-y divide-border rounded-sm border border-border bg-card">
+    <div
+      {...section}
+      className="flex flex-col divide-y divide-border rounded-sm border border-border bg-card outline-none"
+    >
       {status === "unregistered" && (
         <div className="flex flex-col gap-3 px-4 py-4">
           <span className="text-ui-sm text-muted-foreground">
@@ -161,6 +189,7 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
             variant="outline"
             size="sm"
             disabled={blocked}
+            focusableWhenDisabled
             onClick={() => void startSetup()}
           >
             {inProgress && syncIcon}
@@ -169,6 +198,7 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
           <Button
             variant="outline"
             size="sm"
+            className="whitespace-normal"
             disabled={inProgress}
             onClick={() => setForm("join")}
           >
@@ -188,6 +218,7 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
               size="sm"
               className="shrink-0"
               disabled={blocked}
+              focusableWhenDisabled
               onClick={() => void runSync(syncNow)}
             >
               {syncIcon}
@@ -212,14 +243,11 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
             <Button variant="outline" size="sm" onClick={showStoredKey}>
               Show encryption key
             </Button>
-            {/* Stays focusable while it runs, so closing the dialog can
-                return focus here. */}
             <Button
               variant="outline"
               size="sm"
               disabled={inProgress}
               focusableWhenDisabled
-              className="aria-disabled:opacity-50"
               onClick={() => void inviteSomeone()}
             >
               Invite someone
@@ -242,6 +270,7 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
             size="sm"
             className="shrink-0"
             disabled={blocked}
+            focusableWhenDisabled
             onClick={() => void runSync(resync)}
           >
             {syncIcon}
@@ -250,7 +279,14 @@ export const SyncSection: FC<{ inviteCode?: string }> = ({ inviteCode }) => {
         </Row>
       )}
 
-      {shownKey && <EncryptionKeyDialog {...shownKey} onClose={closeKey} />}
+      {shownKey && (
+        <EncryptionKeyDialog
+          {...shownKey}
+          // Setting up replaced the button that led here.
+          finalFocus={shownKey.mustSave ? sectionRef : undefined}
+          onClose={closeKey}
+        />
+      )}
 
       {invite && (
         <InviteDialog invite={invite} onClose={() => setInvite(null)} />

@@ -97,7 +97,7 @@ spacing:
   sm: "8px"
   md: "16px"
   lg: "20px"
-  grid-y: "28px"
+  grid-y: "20px"
 components:
   button-primary:
     backgroundColor: "{colors.primary-onyx}"
@@ -215,13 +215,13 @@ Book placeholders use one of 30 palettes (`src/constants/cover-palettes.ts`), ea
 - **Display** (Cinzel 400, 48px / 32px mobile, line-height 1.1, 0.08em tracking): screen-level titles.
 - **Headline** (Cinzel 400, 24px, 1.2, 0.05em, `.section-title`): section headers within screens.
 - **Title Small** (Cinzel 400, 15px, 1.3, 0.06em): book-cover placeholder titles; sheet and drawer titles (`SheetTitle` uses 0.18em tracking, uppercase).
-- **Reading Large / Medium** (Literata 400, 20px / 17px, 1.6): chapter text inside the reader iframe, capped at 68ch.
+- **Reading Large / Medium** (Literata 400, 20px / 17px, 1.6): chapter text inside the reader iframe, in a column of 36em at most, about 70 characters.
 - **UI** (Plus Jakarta Sans, 14px; 12px at weight 500 for compact controls): buttons, labels, nav, list items.
 - **Meta** (Plus Jakarta Sans, 11px, 0.05em tracking, uppercase): timestamps, badges, cover author labels.
 
 ### Named Rules
 
-**The Ramp-Only Rule.** Every font size comes from the `--text-*` scale (`text-display-lg` … `text-meta`) — never Tailwind's built-in `text-sm`/`text-base`/`text-xs`, and never a literal px value. `cn()` is configured so tailwind-merge classifies these as font sizes.
+**The Ramp-Only Rule.** Every font size comes from the `--text-*` scale (`text-display-lg` … `text-meta`) — never Tailwind's built-in `text-sm`/`text-base`/`text-xs`, and never a literal px value. The scale is in `rem`, so text follows the device's text size setting; spacing (`--spacing`) is in px, so gaps do not grow with it. `cn()` is configured so tailwind-merge classifies these as font sizes.
 
 **The Serif-For-Content Rule.** Text the reader reads (titles, chapter text) is serif; text that operates the app (buttons, nav, meta) is sans.
 
@@ -229,7 +229,7 @@ Book placeholders use one of 30 palettes (`src/constants/cover-palettes.ts`), ea
 
 ## Layout
 
-The library uses a fluid auto-fill grid for covers (`repeat(auto-fill, minmax(160px, 1fr))`, `gap-x-4 gap-y-7`) rather than fixed breakpoint columns, so density adapts continuously. Library, shelves and search sit behind pill tabs (Books / Shelves) on a `tab-strip` fill. The reading column in the iframe is capped at `--reading-max-width: 68ch` and centered. The header is sticky, 80px tall, with a translucent blurred backdrop (`backdrop-filter: blur(12px)`) over `header-bg` — secondary sand at 85% in light, card at 85% in dark — and 0.5px divider rules above and below. Header padding is 20px on the sides. The wordmark sits at `h-8`.
+The library uses a fluid auto-fill grid for covers (`repeat(auto-fill, minmax(8.125rem, 1fr))`, which is 130px at the default text size, `gap-x-4 gap-y-5`) rather than fixed breakpoint columns, so density adapts continuously. Library, shelves and search sit behind pill tabs (Books / Shelves) on a `tab-strip` fill. The reading column in the iframe is capped at 36em (about 70 characters) and centered, with the margin setting inside it. Settings is one centered column, 42rem at most. The library header is fixed, 49px tall (`--header-height`), with a translucent blurred backdrop (`backdrop-filter: blur(12px)`) over `header-bg` — secondary sand at 85% in light, card at 85% in dark — and 0.5px divider rules above and below. Header padding is 20px on the sides. The wordmark sits at `h-8`.
 
 ## Elevation & Depth
 
@@ -257,7 +257,7 @@ One corner language, graduated by role. **Controls take the small end:** buttons
 ### Buttons
 
 - **Shape:** `rounded-sm` (0.225rem), at every size.
-- **Sizes:** `xs` 24px, `sm` 28px, `default` 32px, `lg` 36px; icon buttons `icon` 32px, `icon-sm` 28px, `icon-lg` 36px square. Text is 12px at weight 500; `lg` is 14px.
+- **Sizes:** `xs` 24px, `sm` 28px, `default` 32px, `lg` 36px; icon buttons `icon` 32px, `icon-sm` 28px, `icon-lg` 36px square. On touch screens the touch area of each is at least 44px, through the `touch-target` utility, with no change to its look. Text is 12px at weight 500; `lg` is 14px.
 - **Primary:** `bg-primary` / `text-primary-foreground`, hover `bg-primary/80`.
 - **Secondary:** `bg-secondary` / `text-secondary-foreground`; hover mixes 5% foreground into the fill.
 - **Outline:** edge in `border-input` (a control boundary, not decoration), background on `background` in light and `surface-high` in dark; hover to `muted`.
@@ -274,7 +274,7 @@ One corner language, graduated by role. **Controls take the small end:** buttons
 
 ### Cards / Book Covers
 
-- **Corner Style:** `rounded-xl`, 2:3 aspect ratio, on a 160px minimum grid track.
+- **Corner Style:** `rounded-xl`, 2:3 aspect ratio, on an 8.125rem (130px) minimum grid track.
 - **Background:** cover image, or one of 30 palette gradients when there is no cover art.
 - **Shadow Strategy:** `.elevated-soft` at rest, `shadow-lg` on hover.
 - **Border:** hairline `border-border/40`.

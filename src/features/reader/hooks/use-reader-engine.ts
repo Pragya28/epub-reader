@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { RefObject } from "react";
-import type { ParsedBook } from "@/services/epub/epub-types";
+import type { TocItem, ParsedBook } from "@/services/epub/epub-types";
 import { readerStore } from "../store/reader-store";
 import {
   preferencesStore,
@@ -12,7 +12,8 @@ import {
   invalidateChapterSections,
 } from "../engine/scroll/get-chapter-sections";
 import { detectVisibleChapter } from "../engine/scroll/detect-visible-chapter";
-import { resolveScrollAnchor } from "../engine/scroll/scroll-anchor";
+import { reserveStartSpace } from "../engine/scroll/page-space";
+import { keepPlace, resolveScrollAnchor } from "../engine/scroll/scroll-anchor";
 import { maintainChapterWindow } from "../engine/windowing/chapter-window";
 import { highlightWordInSection } from "../engine/scroll/highlight-match";
 import {
@@ -51,13 +52,13 @@ interface UseReaderEngineProps {
   /** Target chapter + word to jump to and highlight, from a search result click. Takes priority over initialProgress. */
   searchJump?: { chapterIndex: number; word: string };
   /** Called when the reader taps an external link — caller handles confirmation UI. */
-  onExternalLink?: (href: string) => void;
-  /** Called on a horizontal swipe gesture; direction is 1 (forward) or -1 (back). */
-  onSwipeChapter?: (direction: 1 | -1) => void;
+  onExternalLink?: (href: string, link: HTMLElement) => void;
   /** Called with raw scrollY on every scroll of the reading content, for chrome show/hide. */
   onScrollPosition?: (scrollY: number) => void;
   /** Called on a plain tap on the reading content (not a link, image, or text selection). */
   onContentTap?: () => void;
+  /** Height of the header that overlaps the start of the book. */
+  getHeaderHeight?: () => number;
 }
 
 export function useReaderEngine({
@@ -68,9 +69,9 @@ export function useReaderEngine({
   initialProgress,
   searchJump,
   onExternalLink,
-  onSwipeChapter,
   onScrollPosition,
   onContentTap,
+  getHeaderHeight,
 }: UseReaderEngineProps) {
   const chapterLoader = useMemo(() => new ChapterLoader(), []);
   const chapterWordOffsets = useMemo(
@@ -85,6 +86,9 @@ export function useReaderEngine({
     | null
   >(null);
 
+  // The links behind the store's footnote positions, for focus to return to.
+  const followedLinks = useRef<HTMLElement[]>([]);
+
   const jumpBack = useCallback(() => {
     const progress = readerStore.getState().footnoteBackStack.at(-1);
     const iframe = iframeRef.current;
@@ -96,6 +100,12 @@ export function useReaderEngine({
       iframe.contentWindow as Window,
       progress,
     );
+
+    // The Back button is about to go. The link is too when its chapter was
+    // unloaded meanwhile; then the book itself takes focus.
+    const link = followedLinks.current.pop();
+    if (link?.isConnected) link.focus({ preventScroll: true });
+    else iframe.focus({ preventScroll: true });
   }, [iframeRef]);
 
   useEffect(() => {
@@ -117,6 +127,7 @@ export function useReaderEngine({
     let scrollCleanup: (() => void) | undefined;
     let preferenceCleanup: (() => void) | undefined;
     let cancelled = false;
+    followedLinks.current = [];
     let restoredInitialPosition = false;
     // Tracks chapter loads currently in flight — loadedChapterIndices only
     // updates once the async parse resolves, so without this a chapter whose
@@ -187,11 +198,14 @@ export function useReaderEngine({
         iframeDoc,
         selectEffectiveReaderPreferences(preferencesStore.getState()),
       );
+      if (getHeaderHeight) reserveStartSpace(win, getHeaderHeight() + 24);
 
       const unsubscribePreferences = preferencesStore.subscribe((state) =>
-        applyReaderPreferences(
-          iframeDoc,
-          selectEffectiveReaderPreferences(state),
+        keepPlace(win, () =>
+          applyReaderPreferences(
+            iframeDoc,
+            selectEffectiveReaderPreferences(state),
+          ),
         ),
       );
       preferenceCleanup = unsubscribePreferences;
@@ -482,9 +496,15 @@ export function useReaderEngine({
           : null;
 
         const sectionHeight = section.scrollHeight || section.offsetHeight || 0;
-        const targetY = anchorEl
+        let targetY = anchorEl
           ? win.scrollY + anchorEl.getBoundingClientRect().top
           : section.offsetTop + progress.scrollFraction * sectionHeight;
+        // At a chapter's start the anchor is its first text, which can be well
+        // below a title image. Going there would skip what is above it, a
+        // little more on every reopening.
+        if (progress.scrollFraction === 0) {
+          targetY = progress.chapterIndex === 0 ? 0 : section.offsetTop;
+        }
 
         logger.info("restoring saved reading position", {
           chapterIndex: progress.chapterIndex,
@@ -517,6 +537,41 @@ export function useReaderEngine({
         });
       };
 
+      /** Goes to a linked place in the book, and takes keyboard focus along so
+       * the next Tab continues from there. */
+      const followLink = async (link: HTMLElement, item: TocItem) => {
+        if (item.fragmentId) {
+          readerStore.getState().pushFootnoteBackPosition(
+            computeReaderProgress({
+              iframeDoc,
+              win,
+              activeIndex: readerStore.getState().currentChapterIndex,
+              totalChapters,
+              chapterWordOffsets,
+            }),
+          );
+          followedLinks.current.push(link);
+        }
+
+        await jumpToTocItem(item, iframeDoc, win, parsedBook);
+        if (cancelled) return;
+
+        const target =
+          (item.fragmentId && iframeDoc.getElementById(item.fragmentId)) ||
+          iframeDoc.querySelector<HTMLElement>(
+            `section[data-chapter="${item.chapterIndex}"]`,
+          );
+        if (!target) return;
+        target.focus({ preventScroll: true });
+        // Most targets can't take focus until told to. `tabIndex` doesn't
+        // show which: it is 0 on an `<a id>` with no href, a common one.
+        if (iframeDoc.activeElement !== target) {
+          target.tabIndex = -1;
+          target.dataset.jumpTarget = "";
+          target.focus({ preventScroll: true });
+        }
+      };
+
       const onLinkClick = (e: MouseEvent) => {
         const anchor = (e.target as Element).closest("a");
         if (!anchor) {
@@ -538,7 +593,7 @@ export function useReaderEngine({
         // External link — open in parent window's new tab, never navigate iframe
         if (/^[a-z][a-z\d+\-.]*:/i.test(href)) {
           e.preventDefault();
-          onExternalLink?.(href);
+          onExternalLink?.(href, anchor);
           return;
         }
 
@@ -552,29 +607,13 @@ export function useReaderEngine({
 
           e.preventDefault();
 
-          const store = readerStore.getState();
-          store.pushFootnoteBackPosition(
-            computeReaderProgress({
-              iframeDoc,
-              win,
-              activeIndex: store.currentChapterIndex,
-              totalChapters,
-              chapterWordOffsets,
-            }),
-          );
-
-          void jumpToTocItem(
-            {
-              label: "",
-              href,
-              chapterIndex: store.currentChapterIndex,
-              fragmentId,
-              children: [],
-            },
-            iframeDoc,
-            win,
-            parsedBook,
-          );
+          void followLink(anchor, {
+            label: "",
+            href,
+            chapterIndex: readerStore.getState().currentChapterIndex,
+            fragmentId,
+            children: [],
+          });
           return;
         }
 
@@ -617,74 +656,41 @@ export function useReaderEngine({
 
         // Only footnote/endnote-style links target a fragment — record where we
         // jumped from so the reader can return to it (TOC/prev-next navigation
-        // has no fragment and isn't something users expect to "return" from).
-        if (fragmentId) {
-          readerStore.getState().pushFootnoteBackPosition(
-            computeReaderProgress({
-              iframeDoc,
-              win,
-              activeIndex: readerStore.getState().currentChapterIndex,
-              totalChapters,
-              chapterWordOffsets,
-            }),
-          );
-        }
-
-        void jumpToTocItem(
-          {
-            label: "",
-            href,
-            chapterIndex: spineIndex,
-            fragmentId,
-            children: [],
-          },
-          iframeDoc,
-          win,
-          parsedBook,
-        );
+        // has no fragment and isn't something users expect to "return" from);
+        // followLink does so.
+        void followLink(anchor, {
+          label: "",
+          href,
+          chapterIndex: spineIndex,
+          fragmentId,
+          children: [],
+        });
       };
 
       // PgUp/PgDn/arrow keys scroll by ~90% of the viewport (a full page would
       // hide the last line the user was reading; 10% overlap keeps context).
+      // Shift+Space goes back, as in any browser. An explicit "smooth" ignores
+      // the reduced-motion rule in CSS, so that is checked here.
       const onKeyDown = (e: KeyboardEvent) => {
+        const forward =
+          e.key === "PageDown" ||
+          e.key === "ArrowDown" ||
+          (e.key === " " && !e.shiftKey);
+        const back =
+          e.key === "PageUp" ||
+          e.key === "ArrowUp" ||
+          (e.key === " " && e.shiftKey);
+        if (!forward && !back) return;
+
+        e.preventDefault();
         const step = win.innerHeight * 0.9;
-
-        if (e.key === "PageDown" || e.key === "ArrowDown" || e.key === " ") {
-          e.preventDefault();
-          win.scrollBy({ top: step, behavior: "smooth" });
-        } else if (e.key === "PageUp" || e.key === "ArrowUp") {
-          e.preventDefault();
-          win.scrollBy({ top: -step, behavior: "smooth" });
-        }
-      };
-
-      const SWIPE_MIN_DISTANCE_PX = 60;
-      const SWIPE_MAX_VERTICAL_DRIFT_PX = 50;
-      let touchStartX = 0;
-      let touchStartY = 0;
-
-      const onTouchStart = (e: TouchEvent) => {
-        const touch = e.touches[0];
-        if (!touch) return;
-        touchStartX = touch.clientX;
-        touchStartY = touch.clientY;
-      };
-
-      const onTouchEnd = (e: TouchEvent) => {
-        const touch = e.changedTouches[0];
-        if (!touch) return;
-
-        const deltaX = touch.clientX - touchStartX;
-        const deltaY = touch.clientY - touchStartY;
-
-        if (
-          Math.abs(deltaX) < SWIPE_MIN_DISTANCE_PX ||
-          Math.abs(deltaY) > SWIPE_MAX_VERTICAL_DRIFT_PX
-        ) {
-          return;
-        }
-
-        onSwipeChapter?.(deltaX < 0 ? 1 : -1);
+        const reduceMotion = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        win.scrollBy({
+          top: forward ? step : -step,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
       };
 
       let resizeTimeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -768,10 +774,6 @@ export function useReaderEngine({
         win.addEventListener("scroll", onScroll, { passive: true });
         iframeDoc.addEventListener("click", onLinkClick);
         iframeDoc.addEventListener("keydown", onKeyDown);
-        iframeDoc.addEventListener("touchstart", onTouchStart, {
-          passive: true,
-        });
-        iframeDoc.addEventListener("touchend", onTouchEnd, { passive: true });
 
         if (!restoredInitialPosition && searchJump) {
           restoredInitialPosition = true;
@@ -810,8 +812,6 @@ export function useReaderEngine({
         win.removeEventListener("scroll", onScroll);
         iframeDoc.removeEventListener("click", onLinkClick);
         iframeDoc.removeEventListener("keydown", onKeyDown);
-        iframeDoc.removeEventListener("touchstart", onTouchStart);
-        iframeDoc.removeEventListener("touchend", onTouchEnd);
         win.removeEventListener("resize", handleResize);
         window.removeEventListener("orientationchange", handleResize);
         if (resizeTimeoutId) clearTimeout(resizeTimeoutId);
@@ -893,9 +893,9 @@ export function useReaderEngine({
     initialProgress,
     searchJump,
     onExternalLink,
-    onSwipeChapter,
     onScrollPosition,
     onContentTap,
+    getHeaderHeight,
   ]);
 
   return { jumpBack };

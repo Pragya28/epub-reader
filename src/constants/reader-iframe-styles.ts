@@ -144,6 +144,7 @@ export const READER_BASE_STYLE = `
 
   /* Explicit theme choice wins over the OS-level prefers-color-scheme. */
   :root[data-theme="light"] {
+    color-scheme: light;
     --sep-ink:  ${SEPARATOR_COLOR_LIGHT};
     --sep-fade: oklch(98.38% 0.0159 82.79);
     --sep-text: oklch(22.57% 0.0237 96.74);
@@ -151,6 +152,7 @@ export const READER_BASE_STYLE = `
   }
 
   :root[data-theme="dark"] {
+    color-scheme: dark;
     --sep-ink:  ${SEPARATOR_COLOR_DARK};
     --sep-fade: oklch(18.38% 0.0052 67.5);
     --sep-text: oklch(93.85% 0.0254 86.87);
@@ -174,14 +176,41 @@ export const READER_BASE_STYLE = `
        silently rendering near-invisible text in dark mode. */
     background: var(--sep-fade) !important;
     color: var(--sep-text) !important;
-    padding: 120px var(--reading-margin);
+    /* Room for the header and footer, see page-space.ts. !important: a book
+       that resets its own padding would start underneath the header. */
+    padding: max(120px, var(--reader-start-space, 0px)) 0
+      max(120px, var(--reader-end-space, 0px)) !important;
     box-sizing: border-box;
     overflow-wrap: break-word;
+  }
+
+  /* One centred column, so lines stay readable on wide screens. The margin
+     setting narrows the text inside it. In em, not ch: a ch width changes
+     when the book font arrives, and browsers stop holding the scroll
+     position when that happens, so a reopened book lands in the wrong place.
+     !important: a book's own rule for <section> must not undo either. */
+  section[data-chapter] {
+    box-sizing: border-box !important;
+    max-width: 36em !important;
+    margin-inline: auto !important;
+    padding-inline: var(--reading-margin) !important;
   }
 
   body * {
     font-family: var(--reading-font-family) !important;
     color: var(--sep-text) !important;
+  }
+
+  /* Books that mark links by colour alone would lose them to the rule above. */
+  a[href] {
+    text-decoration: underline !important;
+    text-underline-offset: 0.15em;
+  }
+
+  /* Where a followed link landed. Focused for the keyboard's sake, and not a
+     control, so it needs no ring. */
+  [data-jump-target]:focus {
+    outline: none !important;
   }
 
   p {

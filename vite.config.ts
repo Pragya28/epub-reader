@@ -69,24 +69,6 @@ export default defineConfig({
         // regenerates the precache manifest per build and this drops the
         // previous build's caches. No hand-rolled cache logic needed.
         cleanupOutdatedCaches: true,
-        // Fonts are fetched cross-origin from Google Fonts at runtime —
-        // cache them so the reader still renders offline after first load.
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: "google-fonts-stylesheets" },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-webfonts",
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
       },
       devOptions: {
         enabled: false, // flip to true locally if you need to test SW behavior in dev

@@ -62,4 +62,17 @@ describe("FontSelector", () => {
     );
     expect(pangram).toHaveStyle({ lineHeight: "2", marginBottom: "16px" });
   });
+
+  it("moves focus to the selected font when the list opens", async () => {
+    const user = userEvent.setup();
+    render(<FontSelector value="lora" onChange={vi.fn()} collapsible />);
+
+    const button = screen.getByRole("button", { name: "Lora" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(button).toHaveAccessibleDescription("Select Typeface");
+    button.focus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("radio", { name: "Lora" })).toHaveFocus();
+  });
 });

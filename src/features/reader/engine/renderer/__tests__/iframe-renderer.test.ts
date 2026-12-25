@@ -32,6 +32,18 @@ describe("iframe-renderer", () => {
       expect(iframe.srcdoc).not.toContain("fonts.gstatic.com");
     });
 
+    it("gives the chapter ornament a colour for each explicit theme", () => {
+      initializeReaderDocument(iframe, [], "book-id");
+
+      const imageFor = (theme: string) =>
+        iframe.srcdoc.match(
+          new RegExp(`data-theme="${theme}"\\] { --sep-image: url\\("([^"]+)`),
+        )?.[1];
+      expect(imageFor("light")).toBeTruthy();
+      expect(imageFor("dark")).toBeTruthy();
+      expect(imageFor("dark")).not.toBe(imageFor("light"));
+    });
+
     it("injects stylesheets into head", () => {
       const stylesheets = ["body { font-size: 18px; }", "p { color: black; }"];
 

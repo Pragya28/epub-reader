@@ -98,4 +98,72 @@ describe("StepperRow", () => {
 
     expect(screen.getByTestId("stepper-input-Font size")).toHaveValue("100%");
   });
+
+  it("can be changed with the keyboard alone", async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <StepperRow
+        label="Margins"
+        value={16}
+        min={8}
+        max={48}
+        step={8}
+        onChange={onChange}
+      />,
+    );
+
+    await user.tab();
+    expect(
+      screen.getByRole("button", { name: "Decrease margins" }),
+    ).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith(8);
+
+    await user.tab();
+    expect(
+      screen.getByRole("button", { name: "Increase margins" }),
+    ).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith(24);
+  });
+
+  it("names the value for screen readers", () => {
+    render(
+      <StepperRow
+        label="Margins"
+        value={16}
+        min={8}
+        max={48}
+        step={8}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("stepper-input-Margins")).toHaveAccessibleName(
+      "Margins",
+    );
+  });
+
+  it("keeps focus and stops at its limits", async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <StepperRow
+        label="Margins"
+        value={8}
+        min={8}
+        max={48}
+        step={8}
+        onChange={onChange}
+      />,
+    );
+
+    const decrease = screen.getByRole("button", { name: "Decrease margins" });
+    expect(decrease).toHaveAttribute("aria-disabled", "true");
+    decrease.focus();
+    await user.keyboard("{Enter}");
+    await user.click(decrease);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(decrease).toBeEnabled();
+  });
 });

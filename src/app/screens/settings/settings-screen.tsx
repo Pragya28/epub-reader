@@ -20,7 +20,7 @@ import {
 
 import { cn } from "@/utils/cn";
 import { ROUTES } from "@/utils/routes";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { StepperRow } from "@/components/ui/stepper-row";
 import { Progress } from "@/components/ui/progress";
@@ -53,6 +53,7 @@ import { ConfirmDeleteDialog } from "@/features/library/components/confirm-delet
 import { syncStore } from "@/features/sync/store/sync-store";
 import { SyncSection } from "@/features/sync/components/sync-section";
 import { formatBytes } from "@/utils/format-bytes";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 
 const SectionHeader: FC<{ icon: ReactNode; children: string }> = ({
   icon,
@@ -66,6 +67,7 @@ const SectionHeader: FC<{ icon: ReactNode; children: string }> = ({
 );
 
 export const SettingsScreen: FC = () => {
+  useDocumentTitle("Settings");
   const {
     theme,
     applyThemeToReader,
@@ -153,27 +155,32 @@ export const SettingsScreen: FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="folio-header sticky top-0 z-50 flex flex-col gap-2">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Back to library"
-          render={<Link to={ROUTES.LIBRARY} />}
-        >
-          <CaretLeftIcon weight="light" className="size-6" />
-        </Button>
-        <div className="flex flex-col gap-1 px-1 pb-1">
-          <h1 className="section-title font-semibold text-foreground uppercase leading-none">
-            Settings
-          </h1>
-          <p className="text-ui-sm text-muted-foreground">
-            Customize your reading environment.
-          </p>
+      {/* Scrolls away on a low screen, where it would take a quarter of it. */}
+      <header className="folio-header sticky top-0 z-50 [@media(max-height:500px)]:static">
+        <div className="mx-auto flex max-w-2xl flex-col gap-2">
+          <Link
+            to={ROUTES.LIBRARY}
+            aria-label="Back to library"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon" }),
+              "self-start",
+            )}
+          >
+            <CaretLeftIcon weight="light" className="size-6" />
+          </Link>
+          <div className="flex flex-col gap-1 px-1 pb-1">
+            <h1 className="section-title font-semibold text-foreground uppercase leading-none">
+              Settings
+            </h1>
+            <p className="text-ui-sm text-muted-foreground">
+              Customize your reading environment.
+            </p>
+          </div>
         </div>
       </header>
 
       <main className="flex-1 px-4 pt-6 pb-12">
-        <div className="flex flex-col gap-8">
+        <div className="mx-auto flex max-w-2xl flex-col gap-8">
           <section className="flex flex-col gap-3">
             <SectionHeader
               icon={
@@ -188,10 +195,17 @@ export const SettingsScreen: FC = () => {
 
             <div className="flex flex-col divide-y divide-border rounded-sm border border-border bg-card">
               <div className="flex flex-col gap-3 px-4 py-4">
-                <span className="text-ui-sm font-semibold text-muted-foreground">
+                <span
+                  id="visual-theme-label"
+                  className="text-ui-sm font-semibold text-muted-foreground"
+                >
                   Visual Theme
                 </span>
-                <ThemeSelector value={theme} onChange={setTheme} />
+                <ThemeSelector
+                  aria-labelledby="visual-theme-label"
+                  value={theme}
+                  onChange={setTheme}
+                />
               </div>
 
               <div className="flex items-center justify-between gap-4 px-4 py-3">
@@ -557,6 +571,7 @@ export const SettingsScreen: FC = () => {
                   size="sm"
                   className="shrink-0"
                   disabled={libraryBusy}
+                  focusableWhenDisabled
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {importing ? (

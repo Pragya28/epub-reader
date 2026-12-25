@@ -134,4 +134,26 @@ describe("ExportForm", () => {
     await user.click(exportButton());
     expect(onExport).not.toHaveBeenCalled();
   });
+
+  it("moves focus to Export once the passphrase fields are gone", async () => {
+    const { user } = setup();
+    await user.click(checkbox());
+    await user.type(confirmation(), `${passphrase().value}{Enter}`);
+    expect(exportButton()).toHaveFocus();
+  });
+
+  it("doesn't export with Enter while other work runs", async () => {
+    const onExport = vi.fn().mockResolvedValue(true);
+    const form = (disabled: boolean) => (
+      <ExportForm exporting={false} disabled={disabled} onExport={onExport} />
+    );
+    const user = userEvent.setup();
+    const { rerender } = render(form(false));
+    await user.click(checkbox());
+    const suggested = passphrase().value;
+    await user.type(confirmation(), suggested);
+    rerender(form(true));
+    await user.type(confirmation(), "{Enter}");
+    expect(onExport).not.toHaveBeenCalled();
+  });
 });

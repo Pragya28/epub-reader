@@ -95,8 +95,10 @@ export const BookCard: FC<BookCardProps> = memo(function BookCard({
           {/* Title  */}
           <div
             className={[
-              "flex-1 min-w-0 font-bold text-ui leading-tight text-foreground line-clamp-2",
-              isFinished ? "line-through opacity-50" : "",
+              "flex-1 min-w-0 font-bold text-ui leading-tight line-clamp-2",
+              isFinished
+                ? "text-muted-foreground line-through"
+                : "text-foreground",
             ].join(" ")}
           >
             {title}
@@ -117,7 +119,7 @@ export const BookCard: FC<BookCardProps> = memo(function BookCard({
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label="More options"
-            className="relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring outline-none"
+            className="touch-target relative z-20 inline-flex h-8 w-8 items-center justify-center rounded-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring outline-none"
           >
             <DotsThreeVerticalIcon size={24} weight="light" />
           </DropdownMenuTrigger>

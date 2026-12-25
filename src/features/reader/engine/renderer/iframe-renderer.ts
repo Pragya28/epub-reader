@@ -96,7 +96,18 @@ function buildReaderBaseStyle(bookId?: string): string {
   const encodedLightSvg = encodeURIComponent(lightSvg);
   const encodedDarkSvg = encodeURIComponent(darkSvg);
 
+  const lightImage = `--sep-image: url("data:image/svg+xml,${encodedLightSvg}");`;
+  const darkImage = `--sep-image: url("data:image/svg+xml,${encodedDarkSvg}");`;
+
   const separatorStyle = `
+  :root { ${lightImage} }
+  @media (prefers-color-scheme: dark) {
+    :root { ${darkImage} }
+  }
+  /* Explicit theme choice wins over the OS-level prefers-color-scheme. */
+  :root[data-theme="light"] { ${lightImage} }
+  :root[data-theme="dark"] { ${darkImage} }
+
   /* ── Chapter separator using book's ornament ──────────────────────── */
   section[data-chapter] + section[data-chapter]::before {
     content: "";
@@ -105,16 +116,10 @@ function buildReaderBaseStyle(bookId?: string): string {
     margin-block: 2rem;
     pointer-events: none;
 
-    background-image: url("data:image/svg+xml,${encodedLightSvg}");
+    background-image: var(--sep-image);
     background-repeat: no-repeat;
     background-position: center center;
     background-size: contain;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    section[data-chapter] + section[data-chapter]::before {
-      background-image: url("data:image/svg+xml,${encodedDarkSvg}");
-    }
   }
 `;
 

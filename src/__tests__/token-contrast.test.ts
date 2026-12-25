@@ -174,3 +174,45 @@ describe.each([
     expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+/** Toast colours come from Sonner, with index.css overriding some of its text. */
+describe("toast text contrast", () => {
+  const sonner = readFileSync("node_modules/sonner/dist/index.js", "utf8");
+
+  function hslToHex(value: string): string {
+    const [h, s, l] = value.match(/[\d.]+/g)!.map(Number);
+    const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+    return `#${[0, 8, 4]
+      .map((n) => {
+        const k = (n + h / 30) % 12;
+        const c = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return Math.round(c * 255)
+          .toString(16)
+          .padStart(2, "0");
+      })
+      .join("")}`;
+  }
+
+  it.each([
+    ["light", "success"],
+    ["light", "error"],
+    ["dark", "success"],
+    ["dark", "error"],
+  ])("%s %s is at least 4.5:1", (theme, kind) => {
+    const defaults = sonner.match(
+      new RegExp(`data-sonner-theme=${theme}\\]\\{(--normal-bg[^}]*)\\}`),
+    )![1];
+    const overrides =
+      css.match(
+        new RegExp(`data-sonner-theme="${theme}"\\] \\{([^}]*)\\}`),
+      )?.[1] ?? "";
+    const find = (block: string, name: string) =>
+      block.match(new RegExp(`--${kind}-${name}: ?(hsl\\([^)]*\\))`))?.[1];
+
+    const text = find(overrides, "text") ?? find(defaults, "text")!;
+    const background = find(defaults, "bg")!;
+    expect(
+      contrast(hslToHex(text), hslToHex(background)),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+});

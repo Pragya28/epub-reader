@@ -11,7 +11,8 @@ import {
   useSearchScreen,
   type SearchScope,
 } from "@/features/library/hooks/use-search-screen";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PillBar } from "@/components/pill-bar/pill-bar";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import {
   loadSearchResultDisplays,
   type BookCache,
@@ -70,6 +71,16 @@ export const SearchScreen: FC = () => {
     needsMoreInput,
     minQueryLength,
   } = useSearchScreen();
+  useDocumentTitle("Search");
+
+  const hidden = hiddenCount > 0 ? ` · ${hiddenCount} hidden` : "";
+  const countText = `${resultCount} ${resultCount === 1 ? "result" : "results"} found${hidden}`;
+  const hintText = `Type at least ${minQueryLength} characters to search.`;
+  let status = "";
+  if (needsMoreInput) status = hintText;
+  else if (isSearching && isLoading) status = "Searching…";
+  else if (isSearching && resultCount > 0) status = countText;
+  else if (isSearching) status = `No results found${hidden}`;
 
   const [metadataCovers, setMetadataCovers] = useState<Record<string, string>>(
     {},
@@ -169,7 +180,13 @@ export const SearchScreen: FC = () => {
   }, [contentMatches, visibleCount]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
+      <h1 className="sr-only">Search</h1>
+      {/* The only live region here, always mounted: one added together with
+          its text is often not announced. */}
+      <p role="status" className="sr-only">
+        {status}
+      </p>
       <div className="flex items-center gap-2.5 border-b border-divider px-4 py-3.5">
         <Button
           variant="ghost"
@@ -180,7 +197,7 @@ export const SearchScreen: FC = () => {
         >
           <ArrowLeftIcon className="size-5" weight="light" />
         </Button>
-        <div className="flex flex-1 items-center gap-2 rounded-md bg-card px-3 py-2.5 ring-1 ring-transparent focus-within:ring-ring/50">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-md bg-card px-3 py-2.5 ring-1 ring-transparent focus-within:ring-ring">
           <SearchIcon
             className="size-4 shrink-0 text-muted-foreground"
             weight="light"
@@ -192,7 +209,7 @@ export const SearchScreen: FC = () => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search your library"
             aria-label="Search your library"
-            className="font-reading h-7 min-w-0 flex-1 bg-transparent text-title-sm text-foreground outline-none placeholder:text-muted-foreground"
+            className="font-reading min-h-7 min-w-0 flex-1 bg-transparent text-title-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
           {query && (
             <Button
@@ -212,19 +229,13 @@ export const SearchScreen: FC = () => {
       </div>
 
       <div className="px-4 py-4">
-        <Tabs
+        <PillBar
+          label="Search in"
+          options={SEARCH_SCOPE_OPTIONS}
           value={scope}
-          onValueChange={(next) => setScope(next as SearchScope)}
+          onChange={setScope}
           className="mb-4"
-        >
-          <TabsList variant="pill" aria-label="Search in">
-            {SEARCH_SCOPE_OPTIONS.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value}>
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        />
 
         {isSearching && (
           <ToggleGroup
@@ -251,9 +262,7 @@ export const SearchScreen: FC = () => {
             than "0 results found" stacked on top of it. */}
         {isSearching && (isLoading || resultCount > 0) && (
           <p className="font-reading mb-5 text-meta text-muted-foreground italic">
-            {isLoading
-              ? "Searching…"
-              : `${resultCount} ${resultCount === 1 ? "result" : "results"} found${hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ""}`}
+            {isLoading ? "Searching…" : countText}
           </p>
         )}
 
@@ -270,7 +279,7 @@ export const SearchScreen: FC = () => {
               <EmptyTitle className="text-ui uppercase tracking-[0.15em] text-muted-foreground">
                 Search your library
               </EmptyTitle>
-              <EmptyDescription className="text-ui-sm opacity-60">
+              <EmptyDescription className="text-ui-sm">
                 Find a book by title or author, or search inside the text of
                 every book you've imported.
               </EmptyDescription>
@@ -279,17 +288,13 @@ export const SearchScreen: FC = () => {
         )}
 
         {needsMoreInput && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="font-reading text-meta text-muted-foreground italic"
-          >
-            Type at least {minQueryLength} characters to search.
+          <p className="font-reading text-meta text-muted-foreground italic">
+            {hintText}
           </p>
         )}
 
         {isSearching && !isLoading && resultCount === 0 && (
-          <Empty role="status" aria-live="polite" className="py-24">
+          <Empty className="py-24">
             <EmptyHeader>
               <EmptyMedia>
                 <MagnifyingGlassMinusIcon
@@ -301,7 +306,7 @@ export const SearchScreen: FC = () => {
               <EmptyTitle className="text-ui uppercase tracking-[0.15em] text-muted-foreground">
                 No results found
               </EmptyTitle>
-              <EmptyDescription className="text-ui-sm opacity-60">
+              <EmptyDescription className="text-ui-sm">
                 {hiddenCount > 0
                   ? `${hiddenCount} ${hiddenCount === 1 ? "result is" : "results are"} hidden by the current filter.`
                   : "Try a different word, or check the spelling."}
@@ -378,6 +383,6 @@ export const SearchScreen: FC = () => {
           />
         )}
       </div>
-    </div>
+    </main>
   );
 };

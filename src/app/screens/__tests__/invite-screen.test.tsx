@@ -20,7 +20,7 @@ function open(link: string) {
         <Route path="/settings" element={<SettingsScreen />} />
       </Routes>
       <Address />
-      <Toaster />
+      <Toaster theme="system" />
     </MemoryRouter>,
   );
 }

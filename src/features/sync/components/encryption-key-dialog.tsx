@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import type { FC, RefObject } from "react";
 
 import { CodeDialog } from "./code-dialog";
 
@@ -6,12 +6,14 @@ interface EncryptionKeyDialogProps {
   keyCode: string;
   // True right after setup, when nobody has saved the key yet.
   mustSave: boolean;
+  finalFocus?: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
 export const EncryptionKeyDialog: FC<EncryptionKeyDialogProps> = ({
   keyCode,
   mustSave,
+  finalFocus,
   onClose,
 }) => (
   <CodeDialog
@@ -21,6 +23,7 @@ export const EncryptionKeyDialog: FC<EncryptionKeyDialogProps> = ({
     noun="key"
     closeLabel={mustSave ? "I've saved it" : "Close"}
     buttonOnly={mustSave}
+    finalFocus={finalFocus}
     onClose={onClose}
   />
 );

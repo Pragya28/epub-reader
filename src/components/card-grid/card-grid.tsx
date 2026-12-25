@@ -16,7 +16,10 @@ export function CardGrid<T>({ items, getKey, renderItem }: CardGridProps<T>) {
   return (
     <div
       className="grid gap-x-4 gap-y-5"
-      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))" }}
+      // rem, so cards widen with larger text.
+      style={{
+        gridTemplateColumns: "repeat(auto-fill, minmax(8.125rem, 1fr))",
+      }}
     >
       {items.map((item) => (
         <Fragment key={getKey(item)}>{renderItem(item)}</Fragment>

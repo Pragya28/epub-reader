@@ -8,9 +8,11 @@ import { useRegisterSW } from "virtual:pwa-register/react";
 import { Toaster } from "@/components/toast/toaster";
 import { notify } from "@/components/toast/toast";
 import { useApplyTheme } from "@/features/preferences/hooks/use-apply-theme";
+import { preferencesStore } from "@/features/preferences/store/preferences-store";
 
 const App: FC = () => {
   useApplyTheme();
+  const theme = preferencesStore((state) => state.theme);
 
   useEffect(() => {
     // pagehide (genuine page teardown/navigation), not the effect's own
@@ -46,7 +48,7 @@ const App: FC = () => {
       <ErrorBoundary>
         <Router />
       </ErrorBoundary>
-      <Toaster />
+      <Toaster theme={theme} />
       <SpeedInsights />
     </BrowserRouter>
   );

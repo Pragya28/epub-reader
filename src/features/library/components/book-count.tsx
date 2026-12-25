@@ -14,7 +14,7 @@ export const BookCount: FC<BookCountProps> = ({ total, visible, finished }) => {
       : `${visible} / ${total} books`;
 
   return (
-    <p aria-live="polite" className="text-sm text-muted-foreground">
+    <p aria-live="polite" className="text-ui text-muted-foreground">
       {finished === undefined ? books : `${books} • ${finished} Finished`}
     </p>
   );

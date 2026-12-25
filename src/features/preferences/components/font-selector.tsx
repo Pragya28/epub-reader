@@ -1,4 +1,11 @@
-import { useState, type FC, type CSSProperties } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FC,
+  type CSSProperties,
+} from "react";
 import { CheckIcon, CaretDownIcon } from "@phosphor-icons/react";
 import {
   RadioGroup,
@@ -41,6 +48,16 @@ export const FontSelector: FC<FontSelectorProps> = ({
   collapsible = false,
 }) => {
   const [expanded, setExpanded] = useState(!collapsible);
+  const labelId = useId();
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Opening the list removes the button that had focus.
+  useEffect(() => {
+    if (!collapsible || !expanded) return;
+    listRef.current
+      ?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+      ?.focus();
+  }, [collapsible, expanded]);
 
   const selected =
     READER_FONTS.find((font) => font.id === value) ?? READER_FONTS[0];
@@ -60,11 +77,15 @@ export const FontSelector: FC<FontSelectorProps> = ({
 
   return (
     <div className="flex flex-col gap-2 w-full">
-      <span className="metadata">Select Typeface</span>
+      <span id={labelId} className="metadata">
+        Select Typeface
+      </span>
 
       {collapsible && !expanded ? (
         <button
           type="button"
+          aria-expanded={false}
+          aria-describedby={labelId}
           onClick={() => setExpanded(true)}
           className="flex items-center justify-between rounded-sm bg-card px-4 py-4 text-left"
         >
@@ -81,7 +102,8 @@ export const FontSelector: FC<FontSelectorProps> = ({
         </button>
       ) : (
         <RadioGroup
-          aria-label="Select Typeface"
+          ref={listRef}
+          aria-labelledby={labelId}
           value={value}
           onValueChange={(next) => onChange(next as ReaderFontId)}
           className="flex flex-col rounded-sm bg-card overflow-hidden"
@@ -117,10 +139,7 @@ export const FontSelector: FC<FontSelectorProps> = ({
             <p className="text-foreground" style={pangramStyle}>
               {PREVIEW_PANGRAM}
             </p>
-            <p
-              className="text-muted-foreground opacity-70"
-              style={alphabetStyle}
-            >
+            <p className="text-muted-foreground" style={alphabetStyle}>
               {PREVIEW_ALPHABET}
             </p>
           </div>

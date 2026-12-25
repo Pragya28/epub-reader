@@ -111,14 +111,14 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ## Day 4 — Integration
 
-19. ❌ **Browser test against the real handlers** — `e2e/sync.spec.ts`. The dev server serves `/api` from the real handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). That database is shared by every test on the server, so only the first setup needs no invite code, and ageing the device row needs a way to reach it.
-    - Covers: set up, save the key, sync, reach expiry (by ageing the device row), recover.
+19. ✅ **Browser test against the real handlers** — `e2e/sync.spec.ts`. The dev server serves `/api` from the real handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). That database is shared by every test on the server and only its first setup needs no invite code, so the test runs at desktop size only. `POST /dev-expire/<device id>`, on the dev server only, ages the device row.
+    - Covers: set up, save the key, sync, reach expiry (by ageing the device row), recover. The library is emptied before recovering, so the book can only come back from the synced copy.
     - One device only. The two-device test is Sprint 5 Day 1.
 20. ❌ **Live check on production** — after merge and deploy, since preview deployments have no database or storage and `vite dev` uses stand-ins for both.
     - Set up and sync from a real browser page. This is the first real use of the storage CORS rule, including reading `ETag`.
     - Confirm `deviceCount` appears after a sync.
     - Production has no users after the Sprint 2 check, so this creates the first, uninvited one. Use the account you intend to keep.
-21. ❌ **Accessibility and design pass** — keyboard and focus order through each form and dialog, both themes, mobile width; then re-run `/impeccable audit`.
+21. ✅ **Accessibility and design pass** — keyboard and focus order through each form and dialog, both themes, mobile width; then re-run `/impeccable audit`. Findings and what was not covered are in `docs/AUDIT_REPORT.md`.
 22. ✅ **Invite link** — the invite dialog copies a link, `/invite#invite=<code>`, or the code. The link opens Settings with the setup form filled in; setting up still takes a press.
     - `invite-screen.tsx` moves the code out of the address. Being after the `#`, it isn't sent to the server either.
     - On a device that already syncs, the link opens Settings and says so.
@@ -145,7 +145,7 @@ Each has a default that applies unless you say otherwise.
 # Deferred / Out of Scope
 
 - **Two-device browser test and full failure-path verification** — Sprint 5 Days 1–2.
-- **Documentation updates** — Sprint 5 Day 3. Includes `.agents/context/PRODUCT.md`, which still says there is no backend and nothing is ever uploaded.
+- **Documentation updates** — Sprint 5 Day 3. `.agents/context/PRODUCT.md` already covers sync.
 - **Turning sync off, or removing a device, from the app** — not in the phase's UX spec.
 - **Regenerating the encryption key** — for a leaked key. Needs a server endpoint to replace the registration proof, and a way to remove devices, to be useful.
 - **Lost `setup` response** — leaves a user no device holds. If it happens to the first user, setup then asks for an invite nobody can create, and the database needs a manual fix.

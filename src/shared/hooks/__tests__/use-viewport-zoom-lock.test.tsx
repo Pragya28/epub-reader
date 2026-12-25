@@ -26,13 +26,22 @@ describe("useViewportZoomLock", () => {
     document.head.appendChild(meta);
   });
 
-  it("locks zoom outside the reader", () => {
-    renderAt("/library");
+  it.each([
+    "/library",
+    "/library/shelves",
+    "/library/author/someone",
+    "/library/series/id",
+    "/library/collection/id",
+  ])("locks zoom on %s", (pathname) => {
+    renderAt(pathname);
     expect(viewportContent()).toContain("user-scalable=no");
   });
 
-  it("leaves zoom unlocked inside the reader", () => {
-    renderAt("/reader/some-book-id");
-    expect(viewportContent()).not.toContain("user-scalable=no");
-  });
+  it.each(["/reader/some-book-id", "/search", "/settings"])(
+    "leaves zoom unlocked on %s",
+    (pathname) => {
+      renderAt(pathname);
+      expect(viewportContent()).not.toContain("user-scalable=no");
+    },
+  );
 });

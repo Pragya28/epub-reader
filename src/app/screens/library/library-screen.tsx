@@ -1,6 +1,6 @@
 import { ROUTES } from "@/utils/routes";
 import type { FC } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
 import { useLibraryScreen } from "@/features/library/hooks/use-library-screen";
 import { BookGrid } from "@/features/library/components/book-grid";
@@ -25,8 +25,15 @@ import type {
 } from "@/features/library/utils/sort-groupings";
 import { MagnifyingGlassIcon, GearIcon } from "@phosphor-icons/react";
 import { WordMark } from "@/assets/word-mark";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { buttonVariants } from "@/components/ui/button";
+import { PillBar } from "@/components/pill-bar/pill-bar";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
+
+const SECTION_LINKS = [
+  // Shelves is under the same path, so without `end` it would match Books too.
+  { to: ROUTES.LIBRARY, label: "Books", end: true },
+  { to: ROUTES.LIBRARY_SHELVES, label: "Shelves" },
+];
 
 const SHELVES_SORT_OPTIONS: { value: ShelvesSortOption; label: string }[] = [
   { value: "alphabetical", label: "A–Z" },
@@ -63,8 +70,9 @@ export const LibraryScreen: FC = () => {
   } = useLibraryScreen();
 
   const location = useLocation();
-  const navigate = useNavigate();
   const isShelves = location.pathname === ROUTES.LIBRARY_SHELVES;
+  const screenName = isShelves ? "Shelves" : "Library";
+  useDocumentTitle(screenName);
 
   const {
     sortBy: shelvesSortBy,
@@ -113,8 +121,8 @@ export const LibraryScreen: FC = () => {
           fights the browser's scroll-anchoring (which "corrects" scrollY
           when layout above the viewport changes size), and mid-transition
           heights visibly squeeze the logo/icons. Taking the header out of
-          flow avoids both. `<main>` gets padding-top equal to its height
-          via the shared --header-height var so content starts below it. */}
+          flow avoids both. `<main>` gets padding-top so content starts below
+          it. */}
       <header
         onFocusCapture={revealHeader}
         className={`folio-header fixed inset-x-0 top-0 z-50 flex items-center px-5 transition-[transform,opacity] duration-300 ease-out ${
@@ -124,15 +132,15 @@ export const LibraryScreen: FC = () => {
         }`}
       >
         <WordMark className="mr-auto h-8 w-auto shrink-0" />
-        <nav className="flex items-center gap-1 text-foreground">
-          <Button
-            variant="ghost"
-            size="icon"
+        {/* Wider on touch, so the icons' 44px touch areas don't overlap. */}
+        <nav className="flex items-center gap-1 text-foreground pointer-coarse:gap-3">
+          <Link
+            to={ROUTES.SEARCH}
             aria-label="Search"
-            render={<Link to={ROUTES.SEARCH} />}
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
             <MagnifyingGlassIcon weight="light" className="size-5" />
-          </Button>
+          </Link>
           <SortFilterButton
             isFiltering={
               isShelves
@@ -142,36 +150,29 @@ export const LibraryScreen: FC = () => {
             }
             onClick={() => setFilterOpen(true)}
           />
-          <Button
-            variant="ghost"
-            size="icon"
+          <Link
+            to={ROUTES.SETTINGS}
             aria-label="Settings"
-            render={<Link to={ROUTES.SETTINGS} />}
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
             <GearIcon weight="light" className="size-5" />
-          </Button>
+          </Link>
         </nav>
       </header>
 
       {/* ── Main ──────────────────────────────────────────────────────────── */}
       {/* Extra bottom padding keeps content clear of the fixed bottom bar;
           top padding clears the fixed header above. */}
-      <main className="flex-1 pt-(--header-height) pb-36">
-        <div className="sticky top-0 z-40 bg-background px-5 pt-3">
-          <Tabs
-            value={isShelves ? "shelves" : "books"}
-            onValueChange={(value) =>
-              navigate(
-                value === "shelves" ? ROUTES.LIBRARY_SHELVES : ROUTES.LIBRARY,
-              )
-            }
-            className="pb-5"
-          >
-            <TabsList variant="pill" aria-label="Library sections">
-              <TabsTrigger value="books">Books</TabsTrigger>
-              <TabsTrigger value="shelves">Shelves</TabsTrigger>
-            </TabsList>
-          </Tabs>
+      <main className="flex-1 pt-20 pb-36">
+        <h1 className="sr-only">{screenName}</h1>
+        {/* Sticks below the header while it shows, and at the top once it has
+            slid away. */}
+        <div
+          className={`sticky z-40 bg-background px-5 pt-3 pb-5 transition-[top] duration-300 ease-out ${
+            headerVisible ? "top-(--header-height)" : "top-0"
+          }`}
+        >
+          <PillBar label="Library sections" links={SECTION_LINKS} />
         </div>
 
         <div className="flex flex-col gap-4 px-5">

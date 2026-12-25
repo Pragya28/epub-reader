@@ -2,7 +2,196 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* App fonts, self-hosted under public/fonts/ so the first render needs no
+   other server and works offline. The reader iframe declares its own copy
+   (reader-iframe-styles.ts). */
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/cinzel/cinzel-latin-wght.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/cinzel/cinzel-latin-ext-wght.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-ext-wght.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/literata/literata-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/literata/literata-latin-ext-wght-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/literata/literata-latin-wght-italic.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/literata/literata-latin-ext-wght-italic.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono/jetbrains-mono-latin-400.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+/* The other reading fonts, for the typeface picker and its preview. */
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lora/lora-latin-400.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lora/lora-latin-ext-400.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/dm-sans/dm-sans-latin-400.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/dm-sans/dm-sans-latin-ext-400.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible/atkinson-latin-400.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible/atkinson-latin-ext-400.woff2")
+    format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Matches the dark token blocks below: an explicit choice, or the system's when
+   there is none. :where() keeps both selectors at the same specificity. */
+@custom-variant dark {
+  &:is(.dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is(:root:where(:not(.light, .dark)) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --font-sans: var(--font-ui);
@@ -72,16 +261,21 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Typography scale */
-  --text-display-lg: 48px;
-  --text-display-lg-mobile: 32px;
-  --text-headline: 24px;
-  --text-reading-lg: 20px;
-  --text-reading-md: 17px;
-  --text-title-sm: 15px;
-  --text-ui: 14px;
-  --text-ui-sm: 12px;
-  --text-meta: 11px;
+  /* px, so enlarging text leaves the room it needs instead of growing every
+     gap and icon with it. Same as Tailwind's default at a 16px root. */
+  --spacing: 4px;
+
+  /* Typography scale. rem, so text follows the device's text size setting
+     (see the text-scale meta tag and script in index.html). */
+  --text-display-lg: 3rem;
+  --text-display-lg-mobile: 2rem;
+  --text-headline: 1.5rem;
+  --text-reading-lg: 1.25rem;
+  --text-reading-md: 1.0625rem;
+  --text-title-sm: 0.9375rem;
+  --text-ui: 0.875rem;
+  --text-ui-sm: 0.75rem;
+  --text-meta: 0.6875rem;
 }
 
 :root {
@@ -176,12 +370,8 @@
   /* Header */
   --header-bg: oklch(87.5% 0.045 75.14 / 85%);
   --tab-strip: oklch(87.5% 0.045 75.14);
-  --header-height: 80px;
+  --header-height: 49px;
   --header-blur: 12px;
-
-  /* Reading */
-  --reading-max-width: 68ch;
-  --reading-line-height: 1.6;
 
   /* Elevation */
   --shadow-soft: 0 2px 8px oklch(22.57% 0.0237 96.74 / 0.04);
@@ -255,7 +445,7 @@
     --sidebar-ring: oklch(79.03% 0.0611 87.95);
 
     --header-bg: oklch(23.29% 0.0143 81.6 / 85%);
-  --tab-strip: oklch(23.29% 0.0143 81.6);
+    --tab-strip: oklch(23.29% 0.0143 81.6);
     --shadow-soft: 0 2px 8px oklch(0% 0 0 / 0.35);
     --shadow-floating: 0 8px 40px oklch(0% 0 0 / 0.65);
   }
@@ -334,15 +524,46 @@
  * guard above blocks the OS dark override when the OS prefers dark.
  */
 
+/* Extends a small control's touch area to 44px without changing how it looks.
+   Needs a position on the element, which is not set here so that `absolute`
+   can still replace `relative`. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      min-width: 44px;
+      min-height: 44px;
+      translate: -50% -50%;
+    }
+  }
+}
+
 @layer base {
   html {
     /* Lets the browser theme native UI (scrollbars, form controls,
        the mobile status bar) to match automatically. */
     color-scheme: light dark;
+
+    /* Keeps a focused control clear of the sticky headers. Settings has the
+       tallest: about 60px of spacing and up to four lines of text. */
+    scroll-padding-top: calc(60px + 5rem);
+
+    &.light {
+      color-scheme: light;
+    }
+
+    &.dark {
+      color-scheme: dark;
+    }
   }
 
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   body {
@@ -375,19 +596,6 @@
 
   .text-secondary {
     color: var(--muted-foreground);
-  }
-
-  /* Reading layout */
-  .reading-container {
-    max-width: var(--reading-max-width);
-    margin-inline: auto;
-    font-size: var(--text-reading-md);
-    line-height: var(--reading-line-height);
-  }
-
-  .reader-content {
-    font-size: var(--text-reading-md);
-    line-height: var(--reading-line-height);
   }
 
   /* Subtle elevation */
@@ -455,6 +663,32 @@
   }
 }
 
+/* High contrast (Windows contrast themes). The browser drops our background
+   colours and shadows, which are what mark state and focus everywhere else. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+
+  [aria-pressed="true"],
+  [aria-current]:not([aria-current="false"]) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+
+  [data-slot="switch-thumb"] {
+    background: ButtonText !important;
+  }
+
+  [role="switch"][aria-checked="true"],
+  [data-slot="radio-group-item"][aria-checked="true"],
+  .bg-selected {
+    background: Highlight !important;
+  }
+}
+
 /* State changes (color, final position) still render immediately — only the
    motion itself is removed, so feedback and hierarchy are preserved. */
 @media (prefers-reduced-motion: reduce) {
@@ -466,4 +700,16 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Sonner's own text is 4.26:1 (success) and 4.35:1 (error) on its light
+   backgrounds; these are above the 4.5:1 minimum. The extra class outranks its stylesheet. */
+.toaster[data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: hsl(140 100% 23%);
+  --error-text: hsl(0 100% 38%);
+}
+
+/* Sonner's own size is 13px, which ignores the text size setting. */
+.toaster[data-sonner-toaster] [data-sonner-toast] {
+  font-size: 0.8125rem;
 }

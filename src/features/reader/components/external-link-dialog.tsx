@@ -16,6 +16,8 @@ interface ExternalLinkDialogProps {
   open: boolean;
   href: string;
   onConfirm: () => void;
+  /** Puts focus back on the link, which is inside the book's own document. */
+  onClosed: () => void;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -23,6 +25,7 @@ export const ExternalLinkDialog: FC<ExternalLinkDialogProps> = ({
   open,
   href,
   onConfirm,
+  onClosed,
   onOpenChange,
 }) => {
   const handleCopy = async () => {
@@ -39,7 +42,12 @@ export const ExternalLinkDialog: FC<ExternalLinkDialogProps> = ({
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        finalFocus={() => {
+          onClosed();
+          return false;
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>Open external link?</AlertDialogTitle>
 

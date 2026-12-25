@@ -15,6 +15,7 @@ import {
 import { Progress, ProgressValue } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { getBookCoverVisual } from "@/shared/ornaments";
+import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import { ContinueReadingBanner } from "@/features/library/components/continue-reading-banner";
 
 export const ReaderScreen: FC = () => {
@@ -38,11 +39,16 @@ export const ReaderScreen: FC = () => {
     pendingExternalHref,
     setPendingExternalHref,
     confirmExternalLink,
+    focusExternalLink,
     openInAnotherTab,
     setOpenInAnotherTab,
     remoteProgressAvailable,
     setRemoteProgressAvailable,
     reloadForSyncedProgress,
+    headerRef,
+    footerRef,
+    footerHeight,
+    footerShown,
     chromeVisible,
     setChromeOverlay,
     revealChrome,
@@ -54,13 +60,17 @@ export const ReaderScreen: FC = () => {
     retryLoad,
   } = useReaderScreen();
 
+  useDocumentTitle(
+    readerDocument?.book.title ?? (error ? "Error loading book" : null),
+  );
+
   if (isLoading) {
     const { palette, OrnamentComponent } = bookId
       ? getBookCoverVisual(bookId)
       : { palette: undefined, OrnamentComponent: undefined };
 
     return (
-      <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-background text-foreground">
+      <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-background text-foreground">
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -93,17 +103,21 @@ export const ReaderScreen: FC = () => {
           </div>
         )}
 
-        <p className="text-ui-sm text-muted-foreground">Loading reader...</p>
-      </div>
+        <p role="status" className="text-ui-sm text-muted-foreground">
+          Loading reader...
+        </p>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-background text-foreground">
+      <main className="flex h-dvh items-center justify-center bg-background text-foreground">
         <div className="flex flex-col items-center gap-4 text-center">
-          <p className="font-semibold">Error loading book</p>
-          <p className="text-muted-foreground text-ui">{error}</p>
+          <div role="alert" className="flex flex-col items-center gap-4">
+            <h1 className="font-semibold">Error loading book</h1>
+            <p className="text-muted-foreground text-ui">{error}</p>
+          </div>
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={retryLoad}>
@@ -112,7 +126,7 @@ export const ReaderScreen: FC = () => {
             <Button onClick={goToLibrary}>Back to library</Button>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -135,6 +149,7 @@ export const ReaderScreen: FC = () => {
 
       {/* Header */}
       <header
+        ref={headerRef}
         onFocusCapture={revealChrome}
         className={`folio-header absolute inset-x-0 top-0 z-20 flex items-center justify-between transition-[transform,opacity] duration-300 ease-out ${
           chromeVisible
@@ -160,7 +175,7 @@ export const ReaderScreen: FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center">
+        <div className="flex items-center pointer-coarse:gap-3">
           <AboutBookButton
             book={readerDocument.book}
             coverUrl={coverUrl}
@@ -179,7 +194,9 @@ export const ReaderScreen: FC = () => {
             variant="secondary"
             size="sm"
             aria-label="Return to previous position"
-            className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 shadow-floating"
+            className="absolute left-1/2 z-10 -translate-x-1/2 shadow-floating transition-[bottom] duration-300 ease-out"
+            // Clear of the footer while it shows.
+            style={{ bottom: 16 + (footerShown ? footerHeight : 0) }}
             onClick={jumpBack}
           >
             <ArrowUUpLeftIcon className="size-4" weight="light" />
@@ -191,9 +208,10 @@ export const ReaderScreen: FC = () => {
       {/* Footer — pinned visible while a "Next book" is offered at the end of
           the book, so scrolling can't hide the banner. */}
       <footer
+        ref={footerRef}
         onFocusCapture={revealChrome}
         className={`folio-header absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 transition-[transform,opacity] duration-300 ease-out ${
-          chromeVisible || nextBook
+          footerShown
             ? "translate-y-0 opacity-100"
             : "translate-y-full opacity-0 pointer-events-none"
         }`}
@@ -268,6 +286,7 @@ export const ReaderScreen: FC = () => {
         open={pendingExternalHref !== null}
         href={pendingExternalHref ?? ""}
         onConfirm={confirmExternalLink}
+        onClosed={focusExternalLink}
         onOpenChange={(open) => {
           if (!open) {
             setPendingExternalHref(null);
