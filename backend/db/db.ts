@@ -128,6 +128,13 @@ export function getDevice(deviceId: string): Promise<DeviceRow | undefined> {
   return one("SELECT * FROM devices WHERE device_id = $1", [deviceId]);
 }
 
+export function listDevices(userId: string): Promise<DeviceRow[]> {
+  return rows(
+    "SELECT * FROM devices WHERE user_id = $1 ORDER BY first_seen_at, device_id",
+    [userId],
+  );
+}
+
 // Successful check with the current token: ends the previous token's grace (D8) and bumps activity.
 export async function touchDevice(deviceId: string, now: Date): Promise<void> {
   await rows(
