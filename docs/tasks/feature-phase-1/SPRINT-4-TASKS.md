@@ -113,8 +113,8 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 19. ✅ **Browser test against the real handlers** — `e2e/sync.spec.ts`. The dev server serves `/api` from the real handlers over an in-process database and in-memory storage (`backend/dev/vite-dev-api.ts`). That database is shared by every test on the server and only its first setup needs no invite code, so the test runs at desktop size only. `POST /dev-expire/<device id>`, on the dev server only, ages the device row.
     - Covers: set up, save the key, sync, reach expiry (by ageing the device row), recover. The library is emptied before recovering, so the book can only come back from the synced copy.
-    - One device only. The two-device test is Sprint 5 Day 1.
-20. ❌ **Live check on production** — after merge and deploy, since preview deployments have no database or storage and `vite dev` uses stand-ins for both.
+    - One device only. The two-device test is Sprint 6 Day 1.
+20. ✅ **Live check on production** — after merge and deploy, since preview deployments have no database or storage and `vite dev` uses stand-ins for both. Run in two different browsers on one computer.
     - Set up and sync from a real browser page. This is the first real use of the storage CORS rule, including reading `ETag`.
     - Confirm `deviceCount` appears after a sync.
     - Production has no users after the Sprint 2 check, so this creates the first, uninvited one. Use the account you intend to keep.
@@ -126,7 +126,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 
 ### Done Criteria
 
-❌ A user can turn sync on, sync a real device, and recover from expiry — entirely through the app UI.
+✅ A user can turn sync on, sync a real device, and recover from expiry — entirely through the app UI. Recovery from expiry is covered by the browser test (task 19), not on production.
 
 ---
 
@@ -144,9 +144,10 @@ Each has a default that applies unless you say otherwise.
 
 # Deferred / Out of Scope
 
-- **Two-device browser test and full failure-path verification** — Sprint 5 Days 1–2.
-- **Documentation updates** — Sprint 5 Day 3. `.agents/context/PRODUCT.md` already covers sync.
-- **Turning sync off, or removing a device, from the app** — not in the phase's UX spec.
+- **Two-device browser test and full failure-path verification** — Sprint 6 Days 1–2.
+- **Documentation updates** — Sprint 6 Day 3. `.agents/context/PRODUCT.md` already covers sync.
+- **Turning sync off, removing a device, and deleting an account** — Sprint 5.
+- **Key file** for joining a device — Sprint 5.
 - **Regenerating the encryption key** — for a leaked key. Needs a server endpoint to replace the registration proof, and a way to remove devices, to be useful.
 - **Lost `setup` response** — leaves a user no device holds. If it happens to the first user, setup then asks for an invite nobody can create, and the database needs a manual fix.
 - **Books deleted on one device return on the next sync** — the merge only adds.
