@@ -56,11 +56,21 @@ afterAll(async () => {
   await pg.close();
 });
 
+function days(n: number) {
+  return new Date(NOW.getTime() + n * 24 * 60 * 60 * 1000);
+}
+
+function listAt(headers: Record<string, string>, now: Date) {
+  return handleDevices(post("devices", { action: "list" }, headers), now);
+}
+
+async function phoneRow() {
+  return (await pg.query("SELECT * FROM devices WHERE device_id = 'phone'"))
+    .rows[0];
+}
+
 async function list(headers: Record<string, string>) {
-  const res = await handleDevices(
-    post("devices", { action: "list" }, headers),
-    LATER,
-  );
+  const res = await listAt(headers, LATER);
   return devicesResponseSchema.parse(await res.json());
 }
 
@@ -73,7 +83,7 @@ describe("devices list", () => {
         deviceId: "phone",
         label: "phone",
         firstSeenAt: NOW.toISOString(),
-        lastSeenAt: LATER.toISOString(),
+        lastSeenAt: NOW.toISOString(),
         current: true,
       },
       {
@@ -90,6 +100,29 @@ describe("devices list", () => {
     const body = await list(invited);
     expect(body.isFirstUser).toBe(false);
     expect(body.devices.map((d) => d.deviceId)).toEqual(["other"]);
+  });
+
+  it("writes nothing, even with a rotation due", async () => {
+    const before = await phoneRow();
+    const res = await listAt(first, days(5));
+    expect(devicesResponseSchema.parse(await res.json()).token).toBeUndefined();
+    expect(await phoneRow()).toEqual(before);
+  });
+
+  it("accepts the previous token without ending its grace", async () => {
+    await pg.query(
+      "UPDATE devices SET prev_token_hash = token_hash, token_hash = 'next' WHERE device_id = 'phone'",
+    );
+    const before = await phoneRow();
+    expect((await listAt(first, LATER)).status).toBe(200);
+    expect(await phoneRow()).toEqual(before);
+  });
+
+  it("rejects an idle-expired caller", async () => {
+    const res = await listAt(invited, days(30));
+    expect(errorResponseSchema.parse(await res.json()).error.code).toBe(
+      "token_expired",
+    );
   });
 
   it("rejects an unknown action and missing credentials", async () => {

@@ -27,7 +27,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 ## Day 1 — Server
 
 1. ✅ **List devices** — label, first seen, last seen, which one is calling, and whether the caller is the first user (the client needs that for tasks 16 and 17). Delivered as `POST /api/devices` with `{ action: "list" }`, oldest device first.
-2. ❌ **Reading without counting as activity** — a check in `auth.ts` that accepts the current or previous token and rejects an expired device, but writes nothing: no `last_seen_at` bump, no rotation. Used by the device list and by the access-request list, which the app calls on every open.
+2. ✅ **Reading without counting as activity** — a check in `auth.ts` that accepts the current or previous token and rejects an expired device, but writes nothing: no `last_seen_at` bump, no rotation. Used by the device list and by the access-request list, which the app calls on every open. Delivered as `peek`, passed to `withAuth`; the device list uses it, and the access-request list takes it in task 17.
 3. ❌ **Remove a device** — deletes its row, limited to the caller's own user. Removing the calling device is allowed.
 4. ❌ **"Removed" error code** — a new `device_removed` code when no row has that device id, in `authenticate()` and `recover`. Rows are deleted only by removal and account deletion, so no tombstone is needed. `invalid_credentials` stays for a token mismatch. An older cached client reads the new code as a generic error.
 5. ❌ **Delete account** — add `delete` to `BlobStore` and all three stores. Delete the archive first, so a failure can be retried, then in one statement the invites this user redeemed and the user row.

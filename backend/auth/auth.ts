@@ -43,13 +43,8 @@ export function sameHash(a: string, b: string | null): boolean {
   );
 }
 
-// Checks a device's token (D5, D7-D9), bumps its activity and rotates the token
-// when due. `now` is injected so tests never sleep.
-export async function authenticate(
-  deviceId: string,
-  token: string,
-  now: Date,
-): Promise<AuthResult> {
+// The device whose current or previous token this is, if it hasn't idled out.
+async function checkDevice(deviceId: string, token: string, now: Date) {
   const device = await getDevice(deviceId);
   const hash = hashToken(token);
   const isCurrent = !!device && sameHash(hash, device.token_hash);
@@ -60,7 +55,28 @@ export async function authenticate(
   if (now.getTime() - device.last_seen_at.getTime() > DEVICE_IDLE_EXPIRY_MS) {
     throw new AuthError("token_expired");
   }
+  return { device, isPrevious };
+}
 
+// Checks a device's token without counting as activity: nothing is written, so
+// no token rotates and the idle clock keeps running.
+export async function peek(
+  deviceId: string,
+  token: string,
+  now: Date,
+): Promise<AuthResult> {
+  const { device } = await checkDevice(deviceId, token, now);
+  return { userId: device.user_id };
+}
+
+// Checks a device's token (D5, D7-D9), bumps its activity and rotates the token
+// when due. `now` is injected so tests never sleep.
+export async function authenticate(
+  deviceId: string,
+  token: string,
+  now: Date,
+): Promise<AuthResult> {
+  const { device, isPrevious } = await checkDevice(deviceId, token, now);
   // A previous-token retry always gets a fresh token: the current one's plaintext
   // is not stored, and the device never received it.
   const due =

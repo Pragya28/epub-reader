@@ -3,6 +3,7 @@ import {
   devicesRequestSchema,
   type DevicesResponse,
 } from "../../contracts/devices.js";
+import { peek } from "../auth/auth.js";
 import { getUser, listDevices } from "../db/db.js";
 import { parseBody, withAuth } from "./http.js";
 
@@ -27,4 +28,6 @@ export const handleDevices = withAuth(
       isFirstUser: !user!.invited,
     };
   },
+  // Opening Settings must not keep a device signed in.
+  peek,
 );
