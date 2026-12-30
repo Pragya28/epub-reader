@@ -11,7 +11,8 @@ import {
   touchDevice,
 } from "../db/db.js";
 
-export type AuthErrorCode = "invalid_credentials" | "token_expired";
+export type AuthErrorCode =
+  "invalid_credentials" | "device_removed" | "token_expired";
 
 export class AuthError extends Error {
   code: AuthErrorCode;
@@ -46,10 +47,12 @@ export function sameHash(a: string, b: string | null): boolean {
 // The device whose current or previous token this is, if it hasn't idled out.
 async function checkDevice(deviceId: string, token: string, now: Date) {
   const device = await getDevice(deviceId);
+  // Rows are deleted only on purpose, so a missing one means it was removed.
+  if (!device) throw new AuthError("device_removed");
   const hash = hashToken(token);
-  const isCurrent = !!device && sameHash(hash, device.token_hash);
-  const isPrevious = !!device && sameHash(hash, device.prev_token_hash);
-  if (!device || (!isCurrent && !isPrevious)) {
+  const isCurrent = sameHash(hash, device.token_hash);
+  const isPrevious = sameHash(hash, device.prev_token_hash);
+  if (!isCurrent && !isPrevious) {
     throw new AuthError("invalid_credentials");
   }
   if (now.getTime() - device.last_seen_at.getTime() > DEVICE_IDLE_EXPIRY_MS) {

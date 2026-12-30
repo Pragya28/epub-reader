@@ -174,7 +174,7 @@ describe("devices remove", () => {
     expect(await ids()).toEqual(["other"]);
     const res = await listAt(first, LATER);
     expect(errorResponseSchema.parse(await res.json()).error.code).toBe(
-      "invalid_credentials",
+      "device_removed",
     );
   });
 });

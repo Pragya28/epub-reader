@@ -11,6 +11,7 @@ const ERROR_CODES: Record<ErrorCode, true> = {
   device_exists: true,
   token_expired: true,
   invalid_credentials: true,
+  device_removed: true,
   not_expired: true,
   server_error: true,
 };

@@ -14,6 +14,7 @@ describe("syncFailureOf", () => {
     [new NetworkError(), "network"],
     [new ApiError("token_expired"), "expired"],
     [new ApiError("invalid_credentials"), "rejoin"],
+    [new ApiError("device_removed"), "rejoin"],
     [new WrongKeyError(), "key_mismatch"],
     [new DecryptionError("truncated"), "unreadable"],
     [new BackupFormatError("newer version"), "unreadable"],

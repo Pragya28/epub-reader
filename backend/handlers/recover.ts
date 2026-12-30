@@ -13,8 +13,12 @@ export async function handleRecover(
 ): Promise<Response> {
   const deviceId = req.headers.get(DEVICE_ID_HEADER);
   const token = req.headers.get("Authorization")?.match(/^Bearer (.+)$/)?.[1];
-  const device = deviceId ? await getDevice(deviceId) : undefined;
-  if (!device || !token || !sameHash(hashToken(token), device.token_hash)) {
+  if (!deviceId || !token) {
+    return errorResponse("invalid_credentials", "Missing credentials");
+  }
+  const device = await getDevice(deviceId);
+  if (!device) return errorResponse("device_removed", "Device was removed");
+  if (!sameHash(hashToken(token), device.token_hash)) {
     return errorResponse("invalid_credentials", "Invalid credentials");
   }
   if (now.getTime() - device.last_seen_at.getTime() <= DEVICE_IDLE_EXPIRY_MS) {

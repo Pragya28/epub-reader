@@ -53,16 +53,18 @@ afterAll(async () => {
 });
 
 describe("recover", () => {
-  it("rejects missing credentials, an unknown device and a mismatched token", async () => {
-    for (const headers of [
-      {},
-      creds("nobody"),
-      creds("first", "wrong-token"),
-    ]) {
+  it("rejects missing credentials and a mismatched token", async () => {
+    for (const headers of [{}, creds("first", "wrong-token")]) {
       const res = await recover(headers, EXPIRED);
       expect(res.status).toBe(401);
       expect(await code(res)).toBe("invalid_credentials");
     }
+  });
+
+  it("says a device with no row was removed", async () => {
+    const res = await recover(creds("nobody"), EXPIRED);
+    expect(res.status).toBe(401);
+    expect(await code(res)).toBe("device_removed");
   });
 
   it("rejects a device that is not idle-expired", async () => {

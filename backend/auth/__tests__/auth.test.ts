@@ -64,13 +64,13 @@ describe("authenticate", () => {
     expect((await getDevice(deviceId))!.last_seen_at).toEqual(after(2000));
   });
 
-  it("rejects a wrong token and an unknown device alike", async () => {
+  it("tells a wrong token from a device that was removed", async () => {
     const { deviceId } = await newDevice();
     expect(await codeOf(authenticate(deviceId, issueToken(), T0))).toBe(
       "invalid_credentials",
     );
     expect(await codeOf(authenticate("nope", issueToken(), T0))).toBe(
-      "invalid_credentials",
+      "device_removed",
     );
   });
 

@@ -8,6 +8,7 @@ export const ERROR_STATUS = {
   device_exists: 409,
   token_expired: 401,
   invalid_credentials: 401,
+  device_removed: 401,
   not_expired: 409,
   server_error: 500,
 } as const;

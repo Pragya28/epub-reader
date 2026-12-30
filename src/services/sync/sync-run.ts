@@ -76,8 +76,8 @@ export async function startSync<C, R>(
 }
 
 // For a device that idled out: gets a new token, then syncs as usual. A token
-// that still works is fine too. `invalid_credentials` is thrown on, and means
-// the device has to join again.
+// that still works is fine too. `invalid_credentials` and `device_removed` are
+// thrown on, and mean the device has to join again.
 export async function recoverSync<C, R>(
   library: SyncLibrary<C, R>,
 ): Promise<PendingSync<C, R>> {
