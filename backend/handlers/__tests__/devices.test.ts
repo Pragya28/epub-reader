@@ -116,6 +116,9 @@ describe("devices list", () => {
     const before = await phoneRow();
     expect((await listAt(first, LATER)).status).toBe(200);
     expect(await phoneRow()).toEqual(before);
+    await pg.query(
+      "UPDATE devices SET token_hash = prev_token_hash, prev_token_hash = NULL WHERE device_id = 'phone'",
+    );
   });
 
   it("rejects an idle-expired caller", async () => {
@@ -133,5 +136,45 @@ describe("devices list", () => {
       const res = await handleDevices(post("devices", body, headers), LATER);
       expect(errorResponseSchema.parse(await res.json()).error.code).toBe(code);
     }
+  });
+});
+
+describe("devices remove", () => {
+  function remove(headers: Record<string, string>, deviceId: string) {
+    return handleDevices(
+      post("devices", { action: "remove", deviceId }, headers),
+      LATER,
+    );
+  }
+
+  async function ids() {
+    const res = await pg.query<{ device_id: string }>(
+      "SELECT device_id FROM devices ORDER BY device_id",
+    );
+    return res.rows.map((r) => r.device_id);
+  }
+
+  it("leaves another user's device in place", async () => {
+    expect((await remove(invited, "laptop")).status).toBe(200);
+    expect(await ids()).toEqual(["laptop", "other", "phone"]);
+  });
+
+  it("removes one of the caller's devices and counts as activity", async () => {
+    await pg.query(
+      "UPDATE devices SET last_seen_at = $1 WHERE device_id = 'phone'",
+      [NOW],
+    );
+    expect((await remove(first, "laptop")).status).toBe(200);
+    expect(await ids()).toEqual(["other", "phone"]);
+    expect(await phoneRow()).toMatchObject({ last_seen_at: LATER });
+  });
+
+  it("removes the calling device, whose token then stops working", async () => {
+    expect((await remove(first, "phone")).status).toBe(200);
+    expect(await ids()).toEqual(["other"]);
+    const res = await listAt(first, LATER);
+    expect(errorResponseSchema.parse(await res.json()).error.code).toBe(
+      "invalid_credentials",
+    );
   });
 });

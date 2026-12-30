@@ -1,9 +1,18 @@
 import { z } from "zod";
 
-import { authenticatedResponseSchema } from "./authenticated.js";
+import {
+  authenticatedResponseSchema,
+  deviceIdSchema,
+} from "./authenticated.js";
 
-export const devicesRequestSchema = z.object({ action: z.literal("list") });
-export type DevicesRequest = z.infer<typeof devicesRequestSchema>;
+export const listDevicesRequestSchema = z.object({ action: z.literal("list") });
+export const removeDeviceRequestSchema = z.object({
+  action: z.literal("remove"),
+  deviceId: deviceIdSchema,
+});
+export type DevicesRequest = z.infer<
+  typeof listDevicesRequestSchema | typeof removeDeviceRequestSchema
+>;
 
 export const devicesResponseSchema = authenticatedResponseSchema.extend({
   devices: z.array(
@@ -20,3 +29,6 @@ export const devicesResponseSchema = authenticatedResponseSchema.extend({
   isFirstUser: z.boolean(),
 });
 export type DevicesResponse = z.infer<typeof devicesResponseSchema>;
+
+export const removeDeviceResponseSchema = authenticatedResponseSchema;
+export type RemoveDeviceResponse = z.infer<typeof removeDeviceResponseSchema>;

@@ -135,6 +135,17 @@ export function listDevices(userId: string): Promise<DeviceRow[]> {
   );
 }
 
+// Only the given user's device: another user's id deletes nothing.
+export async function deleteDevice(
+  userId: string,
+  deviceId: string,
+): Promise<void> {
+  await rows("DELETE FROM devices WHERE user_id = $1 AND device_id = $2", [
+    userId,
+    deviceId,
+  ]);
+}
+
 // Successful check with the current token: ends the previous token's grace (D8) and bumps activity.
 export async function touchDevice(deviceId: string, now: Date): Promise<void> {
   await rows(
