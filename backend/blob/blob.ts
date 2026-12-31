@@ -8,6 +8,8 @@ export type BlobStore = {
   signGet(key: string, ttlSeconds: number): Promise<string>;
   // The stored object's ETag, or null if there is no object.
   etag(key: string): Promise<string | null>;
+  // Succeeds when there is no object.
+  delete(key: string): Promise<void>;
 };
 
 const URL_TTL_SECONDS = 300;
@@ -57,6 +59,12 @@ export function createS3Store(config: {
       if (!res.ok) throw new Error(`Blob HEAD failed: ${res.status}`);
       return res.headers.get("ETag");
     },
+    delete: async (key) => {
+      const res = await client.fetch(url(key), { method: "DELETE" });
+      if (!res.ok && res.status !== 404) {
+        throw new Error(`Blob DELETE failed: ${res.status}`);
+      }
+    },
   };
 }
 
@@ -94,4 +102,8 @@ export function signDownloadUrl(userId: string): Promise<string> {
 
 export function archiveEtag(userId: string): Promise<string | null> {
   return getStore().etag(archiveKey(userId));
+}
+
+export function deleteArchive(userId: string): Promise<void> {
+  return getStore().delete(archiveKey(userId));
 }

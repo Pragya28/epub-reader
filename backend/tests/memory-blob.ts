@@ -14,6 +14,10 @@ export function createMemoryBlobStore(): BlobStore & {
     signPut: async (key) => `memory://put/${key}`,
     signGet: async (key) => `memory://get/${key}`,
     etag: async (key) => etags.get(key) ?? null,
+    delete: async (key) => {
+      objects.delete(key);
+      etags.delete(key);
+    },
     download: (url) => {
       const bytes = objects.get(url.replace("memory://get/", ""));
       if (!bytes) throw new Error(`nothing stored at ${url}`);

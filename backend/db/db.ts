@@ -146,6 +146,17 @@ export async function deleteDevice(
   ]);
 }
 
+// One statement, so a failure leaves the account whole. The invites this user
+// redeemed go first, since `invites.used_by` doesn't cascade; the user row takes
+// its sync state, devices and the invites it created with it.
+export async function deleteUser(userId: string): Promise<void> {
+  await rows(
+    `WITH redeemed AS (DELETE FROM invites WHERE used_by = $1)
+     DELETE FROM users WHERE id = $1`,
+    [userId],
+  );
+}
+
 // Successful check with the current token: ends the previous token's grace (D8) and bumps activity.
 export async function touchDevice(deviceId: string, now: Date): Promise<void> {
   await rows(
