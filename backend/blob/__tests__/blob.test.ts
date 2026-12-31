@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryBlobStore } from "../../tests/memory-blob.js";
 import {
@@ -38,5 +38,27 @@ describe("blob module", () => {
     expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
     expect(url.searchParams.get("X-Amz-Signature")).toBeTruthy();
     expect(url.searchParams.get("X-Amz-Credential")).toContain("us-east-005");
+  });
+
+  it("deletes an object, and fails when the provider refuses", async () => {
+    const fetch = vi.fn<(req: Request) => Promise<Response>>(
+      async () => new Response(null, { status: 204 }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const s3 = createS3Store({
+      endpoint: "s3.us-east-005.backblazeb2.com",
+      bucket: "librune-archives",
+      keyId: "id",
+      secret: "secret",
+    });
+
+    await s3.delete("archives/u1");
+    const request = fetch.mock.calls[0][0];
+    expect(request.method).toBe("DELETE");
+    expect(new URL(request.url).pathname).toBe("/librune-archives/archives/u1");
+
+    fetch.mockResolvedValue(new Response(null, { status: 403 }));
+    await expect(s3.delete("archives/u1")).rejects.toThrow("403");
+    vi.unstubAllGlobals();
   });
 });

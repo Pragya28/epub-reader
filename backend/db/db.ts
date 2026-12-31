@@ -128,6 +128,35 @@ export function getDevice(deviceId: string): Promise<DeviceRow | undefined> {
   return one("SELECT * FROM devices WHERE device_id = $1", [deviceId]);
 }
 
+export function listDevices(userId: string): Promise<DeviceRow[]> {
+  return rows(
+    "SELECT * FROM devices WHERE user_id = $1 ORDER BY first_seen_at, device_id",
+    [userId],
+  );
+}
+
+// Only the given user's device: another user's id deletes nothing.
+export async function deleteDevice(
+  userId: string,
+  deviceId: string,
+): Promise<void> {
+  await rows("DELETE FROM devices WHERE user_id = $1 AND device_id = $2", [
+    userId,
+    deviceId,
+  ]);
+}
+
+// One statement, so a failure leaves the account whole. The invites this user
+// redeemed go first, since `invites.used_by` doesn't cascade; the user row takes
+// its sync state, devices and the invites it created with it.
+export async function deleteUser(userId: string): Promise<void> {
+  await rows(
+    `WITH redeemed AS (DELETE FROM invites WHERE used_by = $1)
+     DELETE FROM users WHERE id = $1`,
+    [userId],
+  );
+}
+
 // Successful check with the current token: ends the previous token's grace (D8) and bumps activity.
 export async function touchDevice(deviceId: string, now: Date): Promise<void> {
   await rows(

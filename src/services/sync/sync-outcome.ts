@@ -31,6 +31,7 @@ export function syncFailureOf(error: unknown): SyncFailure | null {
     case "token_expired":
       return "expired";
     case "invalid_credentials":
+    case "device_removed":
       return "rejoin";
     case "server_error":
     case "invalid_request":

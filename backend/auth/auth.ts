@@ -11,7 +11,8 @@ import {
   touchDevice,
 } from "../db/db.js";
 
-export type AuthErrorCode = "invalid_credentials" | "token_expired";
+export type AuthErrorCode =
+  "invalid_credentials" | "device_removed" | "token_expired";
 
 export class AuthError extends Error {
   code: AuthErrorCode;
@@ -43,6 +44,34 @@ export function sameHash(a: string, b: string | null): boolean {
   );
 }
 
+// The device whose current or previous token this is, if it hasn't idled out.
+async function checkDevice(deviceId: string, token: string, now: Date) {
+  const device = await getDevice(deviceId);
+  // Rows are deleted only on purpose, so a missing one means it was removed.
+  if (!device) throw new AuthError("device_removed");
+  const hash = hashToken(token);
+  const isCurrent = sameHash(hash, device.token_hash);
+  const isPrevious = sameHash(hash, device.prev_token_hash);
+  if (!isCurrent && !isPrevious) {
+    throw new AuthError("invalid_credentials");
+  }
+  if (now.getTime() - device.last_seen_at.getTime() > DEVICE_IDLE_EXPIRY_MS) {
+    throw new AuthError("token_expired");
+  }
+  return { device, isPrevious };
+}
+
+// Checks a device's token without counting as activity: nothing is written, so
+// no token rotates and the idle clock keeps running.
+export async function peek(
+  deviceId: string,
+  token: string,
+  now: Date,
+): Promise<AuthResult> {
+  const { device } = await checkDevice(deviceId, token, now);
+  return { userId: device.user_id };
+}
+
 // Checks a device's token (D5, D7-D9), bumps its activity and rotates the token
 // when due. `now` is injected so tests never sleep.
 export async function authenticate(
@@ -50,17 +79,7 @@ export async function authenticate(
   token: string,
   now: Date,
 ): Promise<AuthResult> {
-  const device = await getDevice(deviceId);
-  const hash = hashToken(token);
-  const isCurrent = !!device && sameHash(hash, device.token_hash);
-  const isPrevious = !!device && sameHash(hash, device.prev_token_hash);
-  if (!device || (!isCurrent && !isPrevious)) {
-    throw new AuthError("invalid_credentials");
-  }
-  if (now.getTime() - device.last_seen_at.getTime() > DEVICE_IDLE_EXPIRY_MS) {
-    throw new AuthError("token_expired");
-  }
-
+  const { device, isPrevious } = await checkDevice(deviceId, token, now);
   // A previous-token retry always gets a fresh token: the current one's plaintext
   // is not stored, and the device never received it.
   const due =

@@ -32,6 +32,7 @@ Sprint numbering restarts at 1 within this phase; task lists land under
 | 3      | Client sync engine             | ✅ Complete         | [SPRINT-3-TASKS.md](feature-phase-1/SPRINT-3-TASKS.md)                         |
 | 4      | Sync feature & Settings UI     | ✅ Complete         | [SPRINT-4-TASKS.md](feature-phase-1/SPRINT-4-TASKS.md)                         |
 | 4      | Audit fixes                    | 🟡 Phone check left | [SPRINT-4-AUDIT-FIXES-TASKS.md](feature-phase-1/SPRINT-4-AUDIT-FIXES-TASKS.md) |
+| 5      | Account & device management    | ⬜ Not started      | [SPRINT-5-TASKS.md](feature-phase-1/SPRINT-5-TASKS.md)                         |
 
 ---
 

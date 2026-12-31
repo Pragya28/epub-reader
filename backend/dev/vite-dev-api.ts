@@ -42,6 +42,9 @@ export function devApi(): Plugin {
     signPut: async (key) => BLOB_PATH + key,
     signGet: async (key) => BLOB_PATH + key,
     etag: async (key) => archives.get(key)?.etag ?? null,
+    delete: async (key) => {
+      archives.delete(key);
+    },
   };
   let database: Promise<PGlite> | undefined;
 
