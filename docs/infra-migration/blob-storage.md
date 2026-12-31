@@ -16,6 +16,10 @@
 - **Vercel Blob** — one fewer account, but egress counts against Vercel bandwidth, the signed-download story was unconfirmed, and it is not portable.
 - **AWS S3** — same API but egress is charged and setup (IAM) is heavier.
 
+## Setting up a bucket
+
+Sign in with `b2 account authorize` (master key), then run `scripts/setup-b2.sh <bucket-name> <app-origin>`. It creates a private, encrypted bucket with the CORS rule in `cors.json` for that origin, keeps only the last version of each object, creates a key limited to the bucket with `readFiles`, `writeFiles` and `deleteFiles`, and prints the four `BLOB_*` variables the functions read. Run it once per bucket.
+
 ## Coupling points
 
 | Coupling               | Where                                                                                             | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
