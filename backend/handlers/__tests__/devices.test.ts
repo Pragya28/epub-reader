@@ -8,6 +8,7 @@ import { setupResponseSchema } from "../../../contracts/setup";
 import { createTestDb } from "../../tests/test-db";
 import { handleDevices } from "../devices";
 import { handleInvites } from "../invites";
+import { handleRecover } from "../recover";
 import { handleRegister } from "../register";
 import { handleSetup } from "../setup";
 
@@ -169,11 +170,15 @@ describe("devices remove", () => {
     expect(await phoneRow()).toMatchObject({ last_seen_at: LATER });
   });
 
-  it("removes the calling device, whose token then stops working", async () => {
+  it("removes the calling device, whose token and recovery are then refused", async () => {
     expect((await remove(first, "phone")).status).toBe(200);
     expect(await ids()).toEqual(["other"]);
     const res = await listAt(first, LATER);
     expect(errorResponseSchema.parse(await res.json()).error.code).toBe(
+      "device_removed",
+    );
+    const recovery = await handleRecover(post("recover", {}, first), days(30));
+    expect(errorResponseSchema.parse(await recovery.json()).error.code).toBe(
       "device_removed",
     );
   });
